@@ -1,9 +1,23 @@
 from pathlib import Path
 import os
+import subprocess
 import psycopg
 import pytest
 
-SQL_DIR = Path(__file__).resolve().parents[2] / "sql"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SQL_DIR = REPO_ROOT / "sql"
+
+
+def test_gitattributes_enforces_lf_for_sql_files():
+    gitattributes = REPO_ROOT / ".gitattributes"
+    assert gitattributes.exists(), ".gitattributes must exist at repo root to protect LF line endings on Windows"
+    for name in ("sql/00_init.sql", "sql/oltp_init.sql", "sql/dw_init.sql"):
+        out = subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "check-attr", "text", "eol", "--", name],
+            text=True,
+        )
+        assert "text: set" in out, f"{name} must have git text attribute set: {out}"
+        assert "eol: lf" in out, f"{name} must have git eol=lf attribute set: {out}"
 
 
 def test_sql_files_lf_no_bom_and_all_schema_objects_exist(oltp_conn, dw_conn):
