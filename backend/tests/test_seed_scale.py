@@ -1,5 +1,5 @@
 import csv
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import json
 from pathlib import Path
@@ -378,3 +378,228 @@ def test_oltp_and_external_referential_integrity(tmp_path, oltp_conn):
         ).fetchall()
     }
     assert order_fx_keys.issubset(fx_keys)
+
+
+def test_dw_bulk_seed_meets_nfr01_scale_and_partitions(dw_conn):
+    sales_count = dw_conn.execute("SELECT COUNT(*) FROM dw.fact_sales").fetchone()[0]
+    inv_count = dw_conn.execute("SELECT COUNT(*) FROM dw.fact_inventory_snapshot").fetchone()[0]
+    assert sales_count >= 150000
+    assert inv_count >= 30000
+    for part in ("dw.fact_sales_2023", "dw.fact_sales_2024", "dw.fact_sales_2025", "dw.fact_sales_2026"):
+        cnt = dw_conn.execute(f"SELECT COUNT(*) FROM {part}").fetchone()[0]
+        assert cnt >= 25000
+    default_cnt = dw_conn.execute("SELECT COUNT(*) FROM dw.fact_sales_default").fetchone()[0]
+    assert default_cnt == 0
+
+    fiscal_apr = dw_conn.execute(
+        "SELECT fiscal_month, fiscal_quarter, fiscal_year FROM dw.dim_time WHERE time_key = 20250401"
+    ).fetchone()
+    assert fiscal_apr == (1, 1, 2025)
+    fiscal_mar = dw_conn.execute(
+        "SELECT fiscal_month, fiscal_quarter, fiscal_year FROM dw.dim_time WHERE time_key = 20250331"
+    ).fetchone()
+    assert fiscal_mar == (12, 4, 2024)
+
+
+def test_dw_dimensions_scd2_baseline_and_unknown_members(dw_conn):
+    from scripts.seed_dw_bulk import compute_customer_row_hash, compute_product_row_hash
+
+    unk_time = dw_conn.execute(
+        "SELECT time_key, full_date FROM dw.dim_time WHERE time_key = 0"
+    ).fetchone()
+    assert unk_time == (0, None)
+    dated_time_cnt = dw_conn.execute(
+        "SELECT COUNT(*) FROM dw.dim_time WHERE time_key > 0"
+    ).fetchone()[0]
+    assert dated_time_cnt >= 1461
+
+    unk_geo = dw_conn.execute(
+        "SELECT city_key, city_name FROM dw.dim_geography WHERE city_key = 0"
+    ).fetchone()
+    assert unk_geo == (0, "Unknown")
+    assert dw_conn.execute("SELECT COUNT(*) FROM dw.dim_geography WHERE city_key > 0").fetchone()[0] >= 21
+
+    unk_promo = dw_conn.execute(
+        "SELECT promotion_key, promotion_id, promo_code FROM dw.dim_promotion WHERE promotion_key = 0"
+    ).fetchone()
+    assert unk_promo == (0, 0, "NO_PROMO")
+    assert dw_conn.execute("SELECT COUNT(*) FROM dw.dim_promotion WHERE promotion_key > 0").fetchone()[0] >= 6
+
+    channels = {
+        r[0] for r in dw_conn.execute("SELECT channel_code FROM dw.dim_channel").fetchall()
+    }
+    assert channels == {"WEB", "MOBILE", "B2B_PORTAL", "POS"}
+    assert dw_conn.execute("SELECT COUNT(*) FROM dw.dim_category").fetchone()[0] == 4
+    assert dw_conn.execute("SELECT COUNT(*) FROM dw.dim_subcategory").fetchone()[0] == 12
+    assert dw_conn.execute("SELECT COUNT(*) FROM dw.dim_supplier").fetchone()[0] == 8
+    assert dw_conn.execute("SELECT COUNT(*) FROM dw.dim_warehouse").fetchone()[0] == 4
+
+    emp_cnt, mgr_cnt = dw_conn.execute(
+        "SELECT COUNT(*), COUNT(manager_key) FROM dw.dim_employee"
+    ).fetchone()
+    assert emp_cnt == 12
+    assert mgr_cnt == 11
+
+    prod_rows = dw_conn.execute(
+        """
+        SELECT list_price_vnd, unit_cost_vnd, subcategory_key, supplier_key,
+               effective_from, is_current, version_num, row_hash
+        FROM dw.dim_product
+        """
+    ).fetchall()
+    assert len(prod_rows) == 30
+    expected_eff = datetime(2023, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+    for price, cost, subcat_k, supp_k, eff_from, is_curr, ver, rhash in prod_rows:
+        assert eff_from == expected_eff
+        assert is_curr is True
+        assert ver == 1
+        assert len(rhash) == 64
+        assert rhash == compute_product_row_hash(price, cost, subcat_k, supp_k)
+
+    cust_rows = dw_conn.execute(
+        """
+        SELECT customer_type, age_group, profession, industry, company_size,
+               customer_segment, loyalty_tier, city_key,
+               effective_from, is_current, version_num, row_hash
+        FROM dw.dim_customer
+        """
+    ).fetchall()
+    assert len(cust_rows) == 40
+    for ctype, age, prof, ind, csize, seg, tier, city_k, eff_from, is_curr, ver, rhash in cust_rows:
+        assert eff_from == expected_eff
+        assert is_curr is True
+        assert ver == 1
+        assert len(rhash) == 64
+        assert rhash == compute_customer_row_hash(ctype, age, prof, ind, csize, seg, tier, city_k)
+
+
+def test_dw_bulk_seed_bridge_weights_and_financial_invariants(dw_conn):
+    diff = dw_conn.execute(
+        """
+        SELECT ABS(
+            (SELECT COALESCE(SUM(net_sales_vnd), 0) FROM dw.fact_sales) -
+            (SELECT COALESCE(SUM(f.net_sales_vnd * b.weight_factor), 0)
+             FROM dw.fact_sales f
+             JOIN dw.bridge_order_promotion b
+               ON f.sales_fact_key = b.sales_fact_key AND f.order_date_key = b.order_date_key)
+        )
+        """
+    ).fetchone()[0]
+    assert float(diff) < 0.01
+
+    zero_promo_cnt = dw_conn.execute(
+        "SELECT COUNT(*) FROM dw.bridge_order_promotion WHERE promotion_key = 0"
+    ).fetchone()[0]
+    assert zero_promo_cnt > 0
+
+    promo_cardinalities = {
+        r[0]
+        for r in dw_conn.execute(
+            """
+            SELECT cnt FROM (
+                SELECT sales_fact_key, order_date_key, COUNT(*) AS cnt
+                FROM dw.bridge_order_promotion
+                WHERE promotion_key > 0
+                GROUP BY sales_fact_key, order_date_key
+            ) sub
+            """
+        ).fetchall()
+    }
+    assert {1, 2, 3}.issubset(promo_cardinalities)
+
+    emp_sums = dw_conn.execute(
+        "SELECT employee_key, SUM(weight_factor) FROM dw.bridge_employee_territory GROUP BY employee_key"
+    ).fetchall()
+    assert len(emp_sums) == 12
+    assert all(total == Decimal("1.0000") for _, total in emp_sums)
+
+    unshipped_cnt = dw_conn.execute(
+        "SELECT COUNT(*) FROM dw.fact_sales WHERE ship_date_key = 0"
+    ).fetchone()[0]
+    assert unshipped_cnt > 0
+
+    non_bulk = dw_conn.execute(
+        "SELECT COUNT(*) FROM dw.fact_sales WHERE etl_batch_id = 0 AND order_no NOT LIKE 'BULK-%'"
+    ).fetchone()[0]
+    assert non_bulk == 0
+
+    bad_profit = dw_conn.execute(
+        "SELECT COUNT(*) FROM dw.fact_sales WHERE gross_profit_vnd <> net_sales_vnd - cogs_vnd"
+    ).fetchone()[0]
+    assert bad_profit == 0
+
+    bad_inv_val = dw_conn.execute(
+        """
+        SELECT COUNT(*)
+        FROM dw.fact_inventory_snapshot inv
+        JOIN dw.dim_product p ON p.product_key = inv.product_key
+        WHERE inv.inventory_value_vnd <> ROUND(inv.quantity_on_hand * p.unit_cost_vnd, 2)
+        """
+    ).fetchone()[0]
+    assert bad_inv_val == 0
+
+
+def test_dw_bulk_seed_syncs_fact_sales_sequence(dw_conn):
+    max_key = dw_conn.execute("SELECT MAX(sales_fact_key) FROM dw.fact_sales").fetchone()[0]
+    assert max_key is not None and max_key >= 150000
+
+    row = dw_conn.execute(
+        """
+        INSERT INTO dw.fact_sales (
+            order_date_key, ship_date_key, customer_key, product_key,
+            employee_key, shipping_city_key, channel_key,
+            order_no, order_line_no, currency_code,
+            quantity, unit_price_vnd, exchange_rate_to_vnd, discount_rate,
+            gross_amount_vnd, discount_amount_vnd, net_sales_vnd,
+            cogs_vnd, gross_profit_vnd, freight_allocated_vnd, etl_batch_id
+        )
+        SELECT
+            20250401, 20250403,
+            (SELECT customer_key FROM dw.dim_customer WHERE is_current = TRUE LIMIT 1),
+            (SELECT product_key FROM dw.dim_product WHERE is_current = TRUE LIMIT 1),
+            (SELECT employee_key FROM dw.dim_employee LIMIT 1),
+            (SELECT city_key FROM dw.dim_geography WHERE city_key > 0 LIMIT 1),
+            (SELECT channel_key FROM dw.dim_channel LIMIT 1),
+            'SEQ-TEST-0001', 1, 'VND',
+            1, 1000000.00, 1.0000, 0.0000,
+            1000000.00, 0.00, 1000000.00,
+            800000.00, 200000.00, 0.00, 0
+        RETURNING sales_fact_key
+        """
+    ).fetchone()
+    assert row[0] > max_key
+
+
+def test_dw_bulk_seed_is_idempotent_and_refreshes_marts(dw_conn):
+    from scripts.seed_dw_bulk import seed_dw_bulk
+
+    c1 = seed_dw_bulk()
+    c2 = seed_dw_bulk()
+    assert c1 == c2
+    assert c2["fact_sales"] >= 150000
+    assert c2["fact_inventory_snapshot"] >= 30000
+
+    max_bulk_inv_date = dw_conn.execute(
+        "SELECT MAX(snapshot_date_key) FROM dw.fact_inventory_snapshot WHERE etl_batch_id = 0"
+    ).fetchone()[0]
+    assert max_bulk_inv_date <= 20261130
+
+    for mv in (
+        "mart.mv_sales_monthly_category_region",
+        "mart.mv_sales_customer_segment_quarter",
+        "mart.mv_inventory_monthly_summary",
+    ):
+        assert dw_conn.execute(f"SELECT COUNT(*) FROM {mv}").fetchone()[0] > 0
+
+    analyzed = {
+        r[0]: r[1]
+        for r in dw_conn.execute(
+            """
+            SELECT relname, last_analyze
+            FROM pg_stat_user_tables
+            WHERE schemaname = 'dw' AND relname IN ('fact_sales_2025', 'fact_inventory_snapshot')
+            """
+        ).fetchall()
+    }
+    assert analyzed.get("fact_sales_2025") is not None
+    assert analyzed.get("fact_inventory_snapshot") is not None
