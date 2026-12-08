@@ -305,3 +305,15 @@ def test_fact_sales_partition_bounds_and_mv_concurrent_refresh_ready(dw_conn):
         for mv_name, _ in mv_rows:
             auto_conn.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY mart.{mv_name}")
 
+
+def test_health_endpoint_reports_both_databases(client):
+    resp = client.get("/api/v1/health")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert body["oltp_ok"] is True
+    assert body["dw_ok"] is True
+    assert isinstance(body["fact_sales_count"], int)
+    assert body["fact_sales_count"] >= 0
+
+

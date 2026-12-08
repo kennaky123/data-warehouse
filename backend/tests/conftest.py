@@ -49,3 +49,12 @@ def postgres_conn() -> Iterator[psycopg.Connection]:
         conn.rollback()
         conn.close()
 
+
+@pytest.fixture(scope="function")
+def client():
+    """Provide a FastAPI TestClient with lifespan hooks enabled."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    with TestClient(app) as test_client:
+        yield test_client
