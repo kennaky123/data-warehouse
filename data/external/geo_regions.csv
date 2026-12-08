@@ -1,0 +1,22 @@
+city_name,province_name,region_name,country_name,region_code,population
+Hà Nội,Hà Nội,Miền Bắc,Vietnam,NORTH,8500000
+Hải Phòng,Hải Phòng,Miền Bắc,Vietnam,NORTH,2100000
+Hạ Long,Quảng Ninh,Miền Bắc,Vietnam,NORTH,320000
+Bắc Ninh,Bắc Ninh,Miền Bắc,Vietnam,NORTH,1500000
+Thái Nguyên,Thái Nguyên,Miền Bắc,Vietnam,NORTH,1350000
+Nam Định,Nam Định,Miền Bắc,Vietnam,NORTH,1880000
+Vĩnh Yên,Vĩnh Phúc,Miền Bắc,Vietnam,NORTH,1200000
+Đà Nẵng,Đà Nẵng,Miền Trung,Vietnam,CENTRAL,1250000
+Huế,Thừa Thiên Huế,Miền Trung,Vietnam,CENTRAL,1170000
+Nha Trang,Khánh Hòa,Miền Trung,Vietnam,CENTRAL,1260000
+Vinh,Nghệ An,Miền Trung,Vietnam,CENTRAL,560000
+Quy Nhơn,Bình Định,Miền Trung,Vietnam,CENTRAL,510000
+Thanh Hóa,Thanh Hóa,Miền Trung,Vietnam,CENTRAL,615000
+Đà Lạt,Lâm Đồng,Miền Trung,Vietnam,CENTRAL,410000
+Hồ Chí Minh,Hồ Chí Minh,Miền Nam,Vietnam,SOUTH,9450000
+Cần Thơ,Cần Thơ,Miền Nam,Vietnam,SOUTH,1260000
+Biên Hòa,Đồng Nai,Miền Nam,Vietnam,SOUTH,1150000
+Thủ Dầu Một,Bình Dương,Miền Nam,Vietnam,SOUTH,360000
+Vũng Tàu,Bà Rịa - Vũng Tàu,Miền Nam,Vietnam,SOUTH,430000
+Mỹ Tho,Tiền Giang,Miền Nam,Vietnam,SOUTH,240000
+Rạch Giá,Kiên Giang,Miền Nam,Vietnam,SOUTH,250000

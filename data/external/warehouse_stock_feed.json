@@ -1,0 +1,3242 @@
+[
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 113,
+    "quantity_reserved": 11,
+    "units_received": 26,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 229,
+    "quantity_reserved": 8,
+    "units_received": 40,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 197,
+    "quantity_reserved": 10,
+    "units_received": 1,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 101,
+    "quantity_reserved": 6,
+    "units_received": 12,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 266,
+    "quantity_reserved": 7,
+    "units_received": 10,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 271,
+    "quantity_reserved": 5,
+    "units_received": 27,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 200,
+    "quantity_reserved": 1,
+    "units_received": 17,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 184,
+    "quantity_reserved": 12,
+    "units_received": 27,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 145,
+    "quantity_reserved": 8,
+    "units_received": 15,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 247,
+    "quantity_reserved": 20,
+    "units_received": 9,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 233,
+    "quantity_reserved": 18,
+    "units_received": 36,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 68,
+    "quantity_reserved": 3,
+    "units_received": 13,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 118,
+    "quantity_reserved": 1,
+    "units_received": 3,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 84,
+    "quantity_reserved": 0,
+    "units_received": 32,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 190,
+    "quantity_reserved": 6,
+    "units_received": 34,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 169,
+    "quantity_reserved": 6,
+    "units_received": 23,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 60,
+    "quantity_reserved": 9,
+    "units_received": 34,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 218,
+    "quantity_reserved": 4,
+    "units_received": 10,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 167,
+    "quantity_reserved": 8,
+    "units_received": 40,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 230,
+    "quantity_reserved": 3,
+    "units_received": 12,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 138,
+    "quantity_reserved": 5,
+    "units_received": 40,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 238,
+    "quantity_reserved": 4,
+    "units_received": 22,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 129,
+    "quantity_reserved": 16,
+    "units_received": 29,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 116,
+    "quantity_reserved": 19,
+    "units_received": 35,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 91,
+    "quantity_reserved": 8,
+    "units_received": 33,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 157,
+    "quantity_reserved": 17,
+    "units_received": 20,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 53,
+    "quantity_reserved": 8,
+    "units_received": 4,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 70,
+    "quantity_reserved": 20,
+    "units_received": 10,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 96,
+    "quantity_reserved": 6,
+    "units_received": 29,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 91,
+    "quantity_reserved": 13,
+    "units_received": 4,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 138,
+    "quantity_reserved": 12,
+    "units_received": 13,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 109,
+    "quantity_reserved": 7,
+    "units_received": 21,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 137,
+    "quantity_reserved": 0,
+    "units_received": 32,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 135,
+    "quantity_reserved": 8,
+    "units_received": 26,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 157,
+    "quantity_reserved": 15,
+    "units_received": 33,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 52,
+    "quantity_reserved": 19,
+    "units_received": 37,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 146,
+    "quantity_reserved": 3,
+    "units_received": 21,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 205,
+    "quantity_reserved": 20,
+    "units_received": 28,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 176,
+    "quantity_reserved": 16,
+    "units_received": 32,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 226,
+    "quantity_reserved": 12,
+    "units_received": 17,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 55,
+    "quantity_reserved": 17,
+    "units_received": 7,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 68,
+    "quantity_reserved": 3,
+    "units_received": 8,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 180,
+    "quantity_reserved": 16,
+    "units_received": 16,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 83,
+    "quantity_reserved": 18,
+    "units_received": 32,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 200,
+    "quantity_reserved": 0,
+    "units_received": 35,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 184,
+    "quantity_reserved": 3,
+    "units_received": 29,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 261,
+    "quantity_reserved": 17,
+    "units_received": 3,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 212,
+    "quantity_reserved": 3,
+    "units_received": 31,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 105,
+    "quantity_reserved": 11,
+    "units_received": 36,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 244,
+    "quantity_reserved": 6,
+    "units_received": 33,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 125,
+    "quantity_reserved": 1,
+    "units_received": 39,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 138,
+    "quantity_reserved": 20,
+    "units_received": 10,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 79,
+    "quantity_reserved": 3,
+    "units_received": 18,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 91,
+    "quantity_reserved": 14,
+    "units_received": 5,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 198,
+    "quantity_reserved": 11,
+    "units_received": 32,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 244,
+    "quantity_reserved": 18,
+    "units_received": 23,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 180,
+    "quantity_reserved": 13,
+    "units_received": 0,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 249,
+    "quantity_reserved": 17,
+    "units_received": 8,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 230,
+    "quantity_reserved": 17,
+    "units_received": 0,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 146,
+    "quantity_reserved": 9,
+    "units_received": 7,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 193,
+    "quantity_reserved": 19,
+    "units_received": 15,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 101,
+    "quantity_reserved": 14,
+    "units_received": 40,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 54,
+    "quantity_reserved": 3,
+    "units_received": 24,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 162,
+    "quantity_reserved": 14,
+    "units_received": 29,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 62,
+    "quantity_reserved": 5,
+    "units_received": 24,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 49,
+    "quantity_reserved": 16,
+    "units_received": 21,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 222,
+    "quantity_reserved": 11,
+    "units_received": 16,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 223,
+    "quantity_reserved": 1,
+    "units_received": 6,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 257,
+    "quantity_reserved": 7,
+    "units_received": 22,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 210,
+    "quantity_reserved": 19,
+    "units_received": 38,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 236,
+    "quantity_reserved": 11,
+    "units_received": 16,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 113,
+    "quantity_reserved": 20,
+    "units_received": 0,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 104,
+    "quantity_reserved": 16,
+    "units_received": 20,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 122,
+    "quantity_reserved": 16,
+    "units_received": 36,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 97,
+    "quantity_reserved": 9,
+    "units_received": 12,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 54,
+    "quantity_reserved": 3,
+    "units_received": 35,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 125,
+    "quantity_reserved": 6,
+    "units_received": 32,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 56,
+    "quantity_reserved": 17,
+    "units_received": 12,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 67,
+    "quantity_reserved": 15,
+    "units_received": 24,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 106,
+    "quantity_reserved": 2,
+    "units_received": 36,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 235,
+    "quantity_reserved": 15,
+    "units_received": 21,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 74,
+    "quantity_reserved": 11,
+    "units_received": 9,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 229,
+    "quantity_reserved": 5,
+    "units_received": 36,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 40,
+    "quantity_reserved": 14,
+    "units_received": 20,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 233,
+    "quantity_reserved": 12,
+    "units_received": 40,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 84,
+    "quantity_reserved": 12,
+    "units_received": 37,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 241,
+    "quantity_reserved": 15,
+    "units_received": 34,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 150,
+    "quantity_reserved": 1,
+    "units_received": 26,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 195,
+    "quantity_reserved": 13,
+    "units_received": 5,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 62,
+    "quantity_reserved": 1,
+    "units_received": 17,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 226,
+    "quantity_reserved": 12,
+    "units_received": 39,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 173,
+    "quantity_reserved": 20,
+    "units_received": 12,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 135,
+    "quantity_reserved": 7,
+    "units_received": 33,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 247,
+    "quantity_reserved": 9,
+    "units_received": 0,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 273,
+    "quantity_reserved": 4,
+    "units_received": 36,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 238,
+    "quantity_reserved": 9,
+    "units_received": 13,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 217,
+    "quantity_reserved": 8,
+    "units_received": 35,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 216,
+    "quantity_reserved": 2,
+    "units_received": 13,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 65,
+    "quantity_reserved": 14,
+    "units_received": 3,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 241,
+    "quantity_reserved": 20,
+    "units_received": 2,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 133,
+    "quantity_reserved": 17,
+    "units_received": 2,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 63,
+    "quantity_reserved": 14,
+    "units_received": 18,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 202,
+    "quantity_reserved": 8,
+    "units_received": 25,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 175,
+    "quantity_reserved": 8,
+    "units_received": 18,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 112,
+    "quantity_reserved": 9,
+    "units_received": 12,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 85,
+    "quantity_reserved": 15,
+    "units_received": 25,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 211,
+    "quantity_reserved": 0,
+    "units_received": 40,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 256,
+    "quantity_reserved": 1,
+    "units_received": 39,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 75,
+    "quantity_reserved": 10,
+    "units_received": 6,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 274,
+    "quantity_reserved": 0,
+    "units_received": 19,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 267,
+    "quantity_reserved": 16,
+    "units_received": 17,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 197,
+    "quantity_reserved": 5,
+    "units_received": 8,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 189,
+    "quantity_reserved": 0,
+    "units_received": 29,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 176,
+    "quantity_reserved": 19,
+    "units_received": 7,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 136,
+    "quantity_reserved": 0,
+    "units_received": 19,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 110,
+    "quantity_reserved": 12,
+    "units_received": 18,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 116,
+    "quantity_reserved": 13,
+    "units_received": 21,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 62,
+    "quantity_reserved": 18,
+    "units_received": 33,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 107,
+    "quantity_reserved": 16,
+    "units_received": 13,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-06",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 45,
+    "quantity_reserved": 4,
+    "units_received": 37,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 243,
+    "quantity_reserved": 5,
+    "units_received": 19,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 247,
+    "quantity_reserved": 11,
+    "units_received": 31,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 67,
+    "quantity_reserved": 12,
+    "units_received": 14,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 71,
+    "quantity_reserved": 9,
+    "units_received": 32,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 65,
+    "quantity_reserved": 1,
+    "units_received": 37,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 50,
+    "quantity_reserved": 5,
+    "units_received": 8,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 132,
+    "quantity_reserved": 17,
+    "units_received": 11,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 127,
+    "quantity_reserved": 6,
+    "units_received": 38,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 257,
+    "quantity_reserved": 15,
+    "units_received": 34,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 56,
+    "quantity_reserved": 2,
+    "units_received": 38,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 146,
+    "quantity_reserved": 5,
+    "units_received": 40,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 261,
+    "quantity_reserved": 4,
+    "units_received": 9,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 55,
+    "quantity_reserved": 10,
+    "units_received": 10,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 154,
+    "quantity_reserved": 0,
+    "units_received": 29,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 95,
+    "quantity_reserved": 12,
+    "units_received": 20,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 257,
+    "quantity_reserved": 4,
+    "units_received": 19,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 192,
+    "quantity_reserved": 11,
+    "units_received": 35,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 219,
+    "quantity_reserved": 6,
+    "units_received": 7,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 49,
+    "quantity_reserved": 19,
+    "units_received": 33,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 167,
+    "quantity_reserved": 1,
+    "units_received": 16,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 106,
+    "quantity_reserved": 10,
+    "units_received": 34,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 117,
+    "quantity_reserved": 7,
+    "units_received": 10,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 125,
+    "quantity_reserved": 17,
+    "units_received": 32,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 144,
+    "quantity_reserved": 15,
+    "units_received": 20,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 116,
+    "quantity_reserved": 16,
+    "units_received": 20,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 86,
+    "quantity_reserved": 19,
+    "units_received": 8,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 140,
+    "quantity_reserved": 19,
+    "units_received": 11,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 154,
+    "quantity_reserved": 11,
+    "units_received": 29,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 43,
+    "quantity_reserved": 15,
+    "units_received": 12,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 279,
+    "quantity_reserved": 12,
+    "units_received": 37,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 225,
+    "quantity_reserved": 11,
+    "units_received": 16,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 155,
+    "quantity_reserved": 1,
+    "units_received": 34,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 140,
+    "quantity_reserved": 16,
+    "units_received": 16,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 203,
+    "quantity_reserved": 7,
+    "units_received": 21,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 79,
+    "quantity_reserved": 10,
+    "units_received": 18,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 59,
+    "quantity_reserved": 16,
+    "units_received": 37,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 246,
+    "quantity_reserved": 11,
+    "units_received": 20,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 134,
+    "quantity_reserved": 9,
+    "units_received": 7,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 116,
+    "quantity_reserved": 19,
+    "units_received": 26,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 161,
+    "quantity_reserved": 0,
+    "units_received": 9,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 66,
+    "quantity_reserved": 20,
+    "units_received": 28,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 246,
+    "quantity_reserved": 1,
+    "units_received": 37,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 154,
+    "quantity_reserved": 17,
+    "units_received": 7,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 155,
+    "quantity_reserved": 19,
+    "units_received": 10,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 239,
+    "quantity_reserved": 19,
+    "units_received": 18,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 184,
+    "quantity_reserved": 19,
+    "units_received": 29,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 113,
+    "quantity_reserved": 18,
+    "units_received": 36,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 69,
+    "quantity_reserved": 20,
+    "units_received": 1,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 224,
+    "quantity_reserved": 18,
+    "units_received": 28,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 137,
+    "quantity_reserved": 4,
+    "units_received": 25,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 194,
+    "quantity_reserved": 10,
+    "units_received": 24,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 189,
+    "quantity_reserved": 0,
+    "units_received": 7,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 248,
+    "quantity_reserved": 12,
+    "units_received": 29,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 189,
+    "quantity_reserved": 18,
+    "units_received": 8,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 68,
+    "quantity_reserved": 20,
+    "units_received": 6,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 180,
+    "quantity_reserved": 16,
+    "units_received": 24,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 84,
+    "quantity_reserved": 4,
+    "units_received": 3,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 246,
+    "quantity_reserved": 18,
+    "units_received": 20,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 280,
+    "quantity_reserved": 20,
+    "units_received": 7,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 268,
+    "quantity_reserved": 12,
+    "units_received": 34,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 143,
+    "quantity_reserved": 17,
+    "units_received": 5,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 174,
+    "quantity_reserved": 20,
+    "units_received": 9,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 126,
+    "quantity_reserved": 3,
+    "units_received": 2,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 216,
+    "quantity_reserved": 14,
+    "units_received": 37,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 161,
+    "quantity_reserved": 0,
+    "units_received": 12,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 243,
+    "quantity_reserved": 8,
+    "units_received": 25,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 53,
+    "quantity_reserved": 12,
+    "units_received": 31,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 196,
+    "quantity_reserved": 18,
+    "units_received": 12,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 89,
+    "quantity_reserved": 3,
+    "units_received": 28,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 154,
+    "quantity_reserved": 11,
+    "units_received": 25,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 253,
+    "quantity_reserved": 4,
+    "units_received": 1,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 119,
+    "quantity_reserved": 4,
+    "units_received": 6,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 129,
+    "quantity_reserved": 4,
+    "units_received": 27,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 93,
+    "quantity_reserved": 10,
+    "units_received": 8,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 101,
+    "quantity_reserved": 6,
+    "units_received": 36,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 68,
+    "quantity_reserved": 6,
+    "units_received": 19,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 56,
+    "quantity_reserved": 18,
+    "units_received": 17,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 188,
+    "quantity_reserved": 11,
+    "units_received": 0,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 203,
+    "quantity_reserved": 20,
+    "units_received": 18,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 204,
+    "quantity_reserved": 17,
+    "units_received": 11,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 45,
+    "quantity_reserved": 2,
+    "units_received": 30,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 140,
+    "quantity_reserved": 6,
+    "units_received": 21,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 187,
+    "quantity_reserved": 16,
+    "units_received": 11,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 92,
+    "quantity_reserved": 15,
+    "units_received": 16,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 247,
+    "quantity_reserved": 5,
+    "units_received": 29,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 217,
+    "quantity_reserved": 10,
+    "units_received": 14,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 201,
+    "quantity_reserved": 13,
+    "units_received": 38,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 173,
+    "quantity_reserved": 17,
+    "units_received": 26,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 225,
+    "quantity_reserved": 11,
+    "units_received": 11,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 140,
+    "quantity_reserved": 7,
+    "units_received": 17,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 41,
+    "quantity_reserved": 9,
+    "units_received": 15,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 139,
+    "quantity_reserved": 4,
+    "units_received": 40,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 108,
+    "quantity_reserved": 6,
+    "units_received": 17,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 271,
+    "quantity_reserved": 4,
+    "units_received": 16,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 148,
+    "quantity_reserved": 4,
+    "units_received": 25,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 87,
+    "quantity_reserved": 4,
+    "units_received": 2,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 56,
+    "quantity_reserved": 5,
+    "units_received": 22,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 71,
+    "quantity_reserved": 9,
+    "units_received": 9,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 216,
+    "quantity_reserved": 10,
+    "units_received": 25,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 257,
+    "quantity_reserved": 1,
+    "units_received": 33,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 265,
+    "quantity_reserved": 1,
+    "units_received": 26,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 268,
+    "quantity_reserved": 18,
+    "units_received": 11,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 147,
+    "quantity_reserved": 6,
+    "units_received": 36,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 86,
+    "quantity_reserved": 9,
+    "units_received": 29,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 83,
+    "quantity_reserved": 19,
+    "units_received": 39,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 99,
+    "quantity_reserved": 1,
+    "units_received": 37,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 188,
+    "quantity_reserved": 16,
+    "units_received": 19,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 56,
+    "quantity_reserved": 12,
+    "units_received": 27,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 224,
+    "quantity_reserved": 6,
+    "units_received": 23,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 225,
+    "quantity_reserved": 10,
+    "units_received": 40,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 146,
+    "quantity_reserved": 4,
+    "units_received": 22,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 211,
+    "quantity_reserved": 20,
+    "units_received": 17,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 236,
+    "quantity_reserved": 0,
+    "units_received": 7,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 100,
+    "quantity_reserved": 13,
+    "units_received": 31,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 190,
+    "quantity_reserved": 7,
+    "units_received": 24,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 135,
+    "quantity_reserved": 2,
+    "units_received": 23,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 218,
+    "quantity_reserved": 2,
+    "units_received": 35,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 135,
+    "quantity_reserved": 16,
+    "units_received": 9,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 279,
+    "quantity_reserved": 18,
+    "units_received": 37,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-07",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 50,
+    "quantity_reserved": 9,
+    "units_received": 40,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 241,
+    "quantity_reserved": 0,
+    "units_received": 2,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 238,
+    "quantity_reserved": 6,
+    "units_received": 8,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 198,
+    "quantity_reserved": 14,
+    "units_received": 1,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 47,
+    "quantity_reserved": 18,
+    "units_received": 32,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 100,
+    "quantity_reserved": 4,
+    "units_received": 38,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 224,
+    "quantity_reserved": 12,
+    "units_received": 2,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 112,
+    "quantity_reserved": 3,
+    "units_received": 36,
+    "units_sold_day": 8
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 66,
+    "quantity_reserved": 18,
+    "units_received": 11,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 125,
+    "quantity_reserved": 10,
+    "units_received": 0,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 83,
+    "quantity_reserved": 11,
+    "units_received": 30,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 144,
+    "quantity_reserved": 17,
+    "units_received": 13,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 49,
+    "quantity_reserved": 2,
+    "units_received": 8,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 59,
+    "quantity_reserved": 20,
+    "units_received": 11,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 198,
+    "quantity_reserved": 16,
+    "units_received": 1,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 252,
+    "quantity_reserved": 8,
+    "units_received": 32,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 267,
+    "quantity_reserved": 14,
+    "units_received": 25,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 145,
+    "quantity_reserved": 2,
+    "units_received": 23,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 196,
+    "quantity_reserved": 1,
+    "units_received": 32,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 92,
+    "quantity_reserved": 7,
+    "units_received": 19,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 68,
+    "quantity_reserved": 18,
+    "units_received": 38,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 132,
+    "quantity_reserved": 0,
+    "units_received": 17,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 205,
+    "quantity_reserved": 1,
+    "units_received": 30,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 226,
+    "quantity_reserved": 15,
+    "units_received": 38,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 278,
+    "quantity_reserved": 1,
+    "units_received": 15,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 260,
+    "quantity_reserved": 16,
+    "units_received": 31,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 216,
+    "quantity_reserved": 10,
+    "units_received": 17,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 61,
+    "quantity_reserved": 12,
+    "units_received": 13,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 101,
+    "quantity_reserved": 19,
+    "units_received": 34,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 223,
+    "quantity_reserved": 18,
+    "units_received": 39,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HN",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 145,
+    "quantity_reserved": 16,
+    "units_received": 33,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 238,
+    "quantity_reserved": 3,
+    "units_received": 37,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 254,
+    "quantity_reserved": 1,
+    "units_received": 15,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 103,
+    "quantity_reserved": 17,
+    "units_received": 14,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 114,
+    "quantity_reserved": 18,
+    "units_received": 11,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 248,
+    "quantity_reserved": 2,
+    "units_received": 9,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 138,
+    "quantity_reserved": 13,
+    "units_received": 31,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 175,
+    "quantity_reserved": 20,
+    "units_received": 17,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 117,
+    "quantity_reserved": 11,
+    "units_received": 20,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 242,
+    "quantity_reserved": 3,
+    "units_received": 29,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 48,
+    "quantity_reserved": 3,
+    "units_received": 21,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 49,
+    "quantity_reserved": 3,
+    "units_received": 14,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 154,
+    "quantity_reserved": 3,
+    "units_received": 21,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 98,
+    "quantity_reserved": 7,
+    "units_received": 3,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 111,
+    "quantity_reserved": 6,
+    "units_received": 17,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 160,
+    "quantity_reserved": 5,
+    "units_received": 4,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 199,
+    "quantity_reserved": 19,
+    "units_received": 16,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 142,
+    "quantity_reserved": 17,
+    "units_received": 31,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 233,
+    "quantity_reserved": 11,
+    "units_received": 14,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 177,
+    "quantity_reserved": 9,
+    "units_received": 13,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 179,
+    "quantity_reserved": 5,
+    "units_received": 7,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 142,
+    "quantity_reserved": 8,
+    "units_received": 21,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 59,
+    "quantity_reserved": 11,
+    "units_received": 34,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 168,
+    "quantity_reserved": 14,
+    "units_received": 28,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 135,
+    "quantity_reserved": 17,
+    "units_received": 14,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 153,
+    "quantity_reserved": 18,
+    "units_received": 36,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 42,
+    "quantity_reserved": 0,
+    "units_received": 8,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 245,
+    "quantity_reserved": 2,
+    "units_received": 18,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 72,
+    "quantity_reserved": 19,
+    "units_received": 25,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 207,
+    "quantity_reserved": 18,
+    "units_received": 30,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-DN",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 73,
+    "quantity_reserved": 16,
+    "units_received": 34,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 237,
+    "quantity_reserved": 19,
+    "units_received": 30,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 214,
+    "quantity_reserved": 12,
+    "units_received": 7,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 179,
+    "quantity_reserved": 12,
+    "units_received": 29,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 188,
+    "quantity_reserved": 13,
+    "units_received": 1,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 280,
+    "quantity_reserved": 18,
+    "units_received": 25,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 55,
+    "quantity_reserved": 13,
+    "units_received": 3,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 195,
+    "quantity_reserved": 3,
+    "units_received": 8,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 151,
+    "quantity_reserved": 13,
+    "units_received": 10,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 93,
+    "quantity_reserved": 1,
+    "units_received": 40,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 219,
+    "quantity_reserved": 12,
+    "units_received": 32,
+    "units_sold_day": 9
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 108,
+    "quantity_reserved": 18,
+    "units_received": 28,
+    "units_sold_day": 7
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 259,
+    "quantity_reserved": 12,
+    "units_received": 6,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 81,
+    "quantity_reserved": 5,
+    "units_received": 12,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 235,
+    "quantity_reserved": 17,
+    "units_received": 2,
+    "units_sold_day": 11
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 158,
+    "quantity_reserved": 5,
+    "units_received": 14,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 220,
+    "quantity_reserved": 9,
+    "units_received": 31,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 104,
+    "quantity_reserved": 17,
+    "units_received": 17,
+    "units_sold_day": 10
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 275,
+    "quantity_reserved": 18,
+    "units_received": 19,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 202,
+    "quantity_reserved": 12,
+    "units_received": 35,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 191,
+    "quantity_reserved": 18,
+    "units_received": 14,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 121,
+    "quantity_reserved": 9,
+    "units_received": 34,
+    "units_sold_day": 25
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 273,
+    "quantity_reserved": 20,
+    "units_received": 26,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 76,
+    "quantity_reserved": 8,
+    "units_received": 39,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 155,
+    "quantity_reserved": 15,
+    "units_received": 20,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 254,
+    "quantity_reserved": 14,
+    "units_received": 21,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 191,
+    "quantity_reserved": 19,
+    "units_received": 22,
+    "units_sold_day": 1
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 48,
+    "quantity_reserved": 11,
+    "units_received": 33,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 220,
+    "quantity_reserved": 9,
+    "units_received": 23,
+    "units_sold_day": 16
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 253,
+    "quantity_reserved": 15,
+    "units_received": 5,
+    "units_sold_day": 21
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-HCM",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 137,
+    "quantity_reserved": 0,
+    "units_received": 38,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-001",
+    "quantity_on_hand": 226,
+    "quantity_reserved": 18,
+    "units_received": 15,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-002",
+    "quantity_on_hand": 71,
+    "quantity_reserved": 5,
+    "units_received": 17,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-003",
+    "quantity_on_hand": 79,
+    "quantity_reserved": 15,
+    "units_received": 19,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-004",
+    "quantity_on_hand": 164,
+    "quantity_reserved": 7,
+    "units_received": 33,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-005",
+    "quantity_on_hand": 192,
+    "quantity_reserved": 3,
+    "units_received": 9,
+    "units_sold_day": 4
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-006",
+    "quantity_on_hand": 201,
+    "quantity_reserved": 3,
+    "units_received": 9,
+    "units_sold_day": 20
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-007",
+    "quantity_on_hand": 46,
+    "quantity_reserved": 1,
+    "units_received": 22,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-LAP-008",
+    "quantity_on_hand": 131,
+    "quantity_reserved": 5,
+    "units_received": 15,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-001",
+    "quantity_on_hand": 83,
+    "quantity_reserved": 1,
+    "units_received": 8,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-002",
+    "quantity_on_hand": 255,
+    "quantity_reserved": 12,
+    "units_received": 0,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-003",
+    "quantity_on_hand": 260,
+    "quantity_reserved": 14,
+    "units_received": 20,
+    "units_sold_day": 14
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-004",
+    "quantity_on_hand": 172,
+    "quantity_reserved": 17,
+    "units_received": 2,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-005",
+    "quantity_on_hand": 276,
+    "quantity_reserved": 0,
+    "units_received": 39,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-006",
+    "quantity_on_hand": 248,
+    "quantity_reserved": 8,
+    "units_received": 12,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-007",
+    "quantity_on_hand": 211,
+    "quantity_reserved": 19,
+    "units_received": 25,
+    "units_sold_day": 0
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-PHN-008",
+    "quantity_on_hand": 142,
+    "quantity_reserved": 12,
+    "units_received": 10,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-TAB-001",
+    "quantity_on_hand": 139,
+    "quantity_reserved": 15,
+    "units_received": 9,
+    "units_sold_day": 13
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-TAB-002",
+    "quantity_on_hand": 229,
+    "quantity_reserved": 17,
+    "units_received": 6,
+    "units_sold_day": 17
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-001",
+    "quantity_on_hand": 83,
+    "quantity_reserved": 18,
+    "units_received": 38,
+    "units_sold_day": 19
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-002",
+    "quantity_on_hand": 47,
+    "quantity_reserved": 5,
+    "units_received": 5,
+    "units_sold_day": 24
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-003",
+    "quantity_on_hand": 188,
+    "quantity_reserved": 12,
+    "units_received": 9,
+    "units_sold_day": 23
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-WCH-001",
+    "quantity_on_hand": 277,
+    "quantity_reserved": 0,
+    "units_received": 4,
+    "units_sold_day": 22
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-WCH-002",
+    "quantity_on_hand": 164,
+    "quantity_reserved": 20,
+    "units_received": 13,
+    "units_sold_day": 3
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-AUD-004",
+    "quantity_on_hand": 273,
+    "quantity_reserved": 14,
+    "units_received": 22,
+    "units_sold_day": 5
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-001",
+    "quantity_on_hand": 54,
+    "quantity_reserved": 18,
+    "units_received": 39,
+    "units_sold_day": 18
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-002",
+    "quantity_on_hand": 253,
+    "quantity_reserved": 0,
+    "units_received": 38,
+    "units_sold_day": 6
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-003",
+    "quantity_on_hand": 156,
+    "quantity_reserved": 1,
+    "units_received": 1,
+    "units_sold_day": 15
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-004",
+    "quantity_on_hand": 170,
+    "quantity_reserved": 13,
+    "units_received": 35,
+    "units_sold_day": 12
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-005",
+    "quantity_on_hand": 191,
+    "quantity_reserved": 0,
+    "units_received": 2,
+    "units_sold_day": 2
+  },
+  {
+    "snapshot_date": "2026-12-08",
+    "warehouse_code": "WH-CT",
+    "sku": "SKU-ACC-006",
+    "quantity_on_hand": 151,
+    "quantity_reserved": 14,
+    "units_received": 9,
+    "units_sold_day": 2
+  }
+]
