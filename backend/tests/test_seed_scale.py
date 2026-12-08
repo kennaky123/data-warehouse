@@ -380,7 +380,15 @@ def test_oltp_and_external_referential_integrity(tmp_path, oltp_conn):
     assert order_fx_keys.issubset(fx_keys)
 
 
-def test_dw_bulk_seed_meets_nfr01_scale_and_partitions(dw_conn):
+@pytest.fixture(scope="module")
+def dw_bulk_seeded() -> dict[str, int]:
+    """Ensure Task 4 DW dimensions, bulk facts, and MVs are seeded before DW tests."""
+    from scripts.seed_dw_bulk import seed_dw_bulk
+
+    return seed_dw_bulk()
+
+
+def test_dw_bulk_seed_meets_nfr01_scale_and_partitions(dw_bulk_seeded, dw_conn):
     sales_count = dw_conn.execute("SELECT COUNT(*) FROM dw.fact_sales").fetchone()[0]
     inv_count = dw_conn.execute("SELECT COUNT(*) FROM dw.fact_inventory_snapshot").fetchone()[0]
     assert sales_count >= 150000
@@ -401,7 +409,7 @@ def test_dw_bulk_seed_meets_nfr01_scale_and_partitions(dw_conn):
     assert fiscal_mar == (12, 4, 2024)
 
 
-def test_dw_dimensions_scd2_baseline_and_unknown_members(dw_conn):
+def test_dw_dimensions_scd2_baseline_and_unknown_members(dw_bulk_seeded, dw_conn):
     from scripts.seed_dw_bulk import compute_customer_row_hash, compute_product_row_hash
 
     unk_time = dw_conn.execute(
@@ -473,7 +481,7 @@ def test_dw_dimensions_scd2_baseline_and_unknown_members(dw_conn):
         assert rhash == compute_customer_row_hash(ctype, age, prof, ind, csize, seg, tier, city_k)
 
 
-def test_dw_bulk_seed_bridge_weights_and_financial_invariants(dw_conn):
+def test_dw_bulk_seed_bridge_weights_and_financial_invariants(dw_bulk_seeded, dw_conn):
     diff = dw_conn.execute(
         """
         SELECT ABS(
@@ -539,7 +547,7 @@ def test_dw_bulk_seed_bridge_weights_and_financial_invariants(dw_conn):
     assert bad_inv_val == 0
 
 
-def test_dw_bulk_seed_syncs_fact_sales_sequence(dw_conn):
+def test_dw_bulk_seed_syncs_fact_sales_sequence(dw_bulk_seeded, dw_conn):
     max_key = dw_conn.execute("SELECT MAX(sales_fact_key) FROM dw.fact_sales").fetchone()[0]
     assert max_key is not None and max_key >= 150000
 
