@@ -42,14 +42,14 @@ def init_pools(settings: Settings | None = None) -> None:
             min_size=1,
             max_size=10,
             open=False,
-            kwargs={"connect_timeout": 3},
+            kwargs={"connect_timeout": 3, "options": "-c timezone=UTC"},
         )
         dw_pool = ConnectionPool(
             conninfo=cfg.dw_dsn,
             min_size=1,
             max_size=10,
             open=False,
-            kwargs={"connect_timeout": 3},
+            kwargs={"connect_timeout": 3, "options": "-c timezone=UTC"},
         )
 
         try:

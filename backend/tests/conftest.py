@@ -12,7 +12,7 @@ def oltp_conn() -> Iterator[psycopg.Connection]:
         "OLTP_DSN",
         "postgresql://techretail:techretail_pass@localhost:5432/techretail_oltp",
     )
-    conn = psycopg.connect(dsn, autocommit=False)
+    conn = psycopg.connect(dsn, autocommit=False, options="-c timezone=UTC")
     try:
         yield conn
     finally:
@@ -27,7 +27,7 @@ def dw_conn() -> Iterator[psycopg.Connection]:
         "DW_DSN",
         "postgresql://techretail:techretail_pass@localhost:5432/techretail_dw",
     )
-    conn = psycopg.connect(dsn, autocommit=False)
+    conn = psycopg.connect(dsn, autocommit=False, options="-c timezone=UTC")
     try:
         yield conn
     finally:
@@ -42,7 +42,7 @@ def postgres_conn() -> Iterator[psycopg.Connection]:
         "POSTGRES_DSN",
         "postgresql://techretail:techretail_pass@localhost:5432/postgres",
     )
-    conn = psycopg.connect(dsn, autocommit=False)
+    conn = psycopg.connect(dsn, autocommit=False, options="-c timezone=UTC")
     try:
         yield conn
     finally:
