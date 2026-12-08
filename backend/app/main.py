@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -37,24 +38,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.get("/api/v1/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse | JSONResponse:
-        oltp_ok = False
-        try:
-            with get_oltp_pool().connection(timeout=2.0) as conn:
-                row = conn.execute("SELECT 1").fetchone()
-                oltp_ok = bool(row and row[0] == 1)
-        except Exception:
-            oltp_ok = False
+        def _probe_oltp() -> bool:
+            try:
+                with get_oltp_pool().connection(timeout=2.0) as conn:
+                    row = conn.execute("SELECT 1").fetchone()
+                    return bool(row and row[0] == 1)
+            except Exception:
+                return False
 
-        dw_ok = False
-        fact_sales_count = 0
-        try:
-            with get_dw_pool().connection(timeout=2.0) as conn:
-                row = conn.execute("SELECT COUNT(*) FROM dw.fact_sales").fetchone()
-                fact_sales_count = int(row[0]) if row is not None else 0
-                dw_ok = True
-        except Exception:
-            dw_ok = False
-            fact_sales_count = 0
+        def _probe_dw() -> tuple[bool, int]:
+            try:
+                with get_dw_pool().connection(timeout=2.0) as conn:
+                    row = conn.execute("SELECT COUNT(*) FROM dw.fact_sales").fetchone()
+                    count = int(row[0]) if row is not None else 0
+                    return True, count
+            except Exception:
+                return False, 0
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            oltp_future = executor.submit(_probe_oltp)
+            dw_future = executor.submit(_probe_dw)
+            oltp_ok = oltp_future.result()
+            dw_ok, fact_sales_count = dw_future.result()
 
         payload = HealthResponse(
             status="ok" if (oltp_ok and dw_ok) else "degraded",

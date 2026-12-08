@@ -1,4 +1,5 @@
 from pathlib import Path
+import time
 from fastapi.testclient import TestClient
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -107,3 +108,29 @@ def test_health_endpoint_returns_503_degraded_when_db_unreachable():
     assert body["oltp_ok"] is False
     assert body["dw_ok"] is True
     assert isinstance(body["fact_sales_count"], int)
+
+
+def test_health_endpoint_returns_503_within_3s_when_both_dbs_unreachable():
+    from app.config import Settings
+    from app.db import close_pools
+    from app.main import create_app
+
+    close_pools()
+    bad_settings = Settings(
+        oltp_dsn="postgresql://techretail:techretail_pass@127.0.0.1:1/techretail_oltp",
+        dw_dsn="postgresql://techretail:techretail_pass@127.0.0.1:1/techretail_dw",
+    )
+    degraded_app = create_app(bad_settings)
+    with TestClient(degraded_app) as test_client:
+        started = time.monotonic()
+        resp = test_client.get("/api/v1/health")
+        elapsed = time.monotonic() - started
+
+    assert resp.status_code == 503
+    body = resp.json()
+    assert body["status"] == "degraded"
+    assert body["oltp_ok"] is False
+    assert body["dw_ok"] is False
+    assert body["fact_sales_count"] == 0
+    assert elapsed <= 3.0, f"Dual-DB degraded health took {elapsed:.2f}s (> 3.0s)"
+
