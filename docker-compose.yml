@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: techretail-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: techretail
+      POSTGRES_PASSWORD: techretail_pass
+      POSTGRES_DB: postgres
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - techretail_pgdata:/var/lib/postgresql/data
+      - ./sql/00_init.sql:/docker-entrypoint-initdb.d/00_init.sql:ro
+      - ./sql:/sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U techretail -d techretail_dw"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  backend:
+    build: ./backend
+    container_name: techretail-backend
+    ports:
+      - "8000:8000"
+    environment:
+      OLTP_DSN: postgresql://techretail:techretail_pass@db:5432/techretail_oltp
+      DW_DSN: postgresql://techretail:techretail_pass@db:5432/techretail_dw
+      EXTERNAL_DATA_DIR: /data/external
+      CORS_ORIGINS: '["http://localhost:3000"]'
+    volumes:
+      - ./data/external:/data/external:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: techretail-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000"
+    depends_on:
+      - backend
+
+volumes:
+  techretail_pgdata: {}
