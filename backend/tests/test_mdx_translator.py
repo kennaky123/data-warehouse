@@ -278,3 +278,121 @@ def test_translate_to_mdx_escapes_special_chars_and_wires_query_builder(dw_conn)
     assert res_dw.source_layer == "dw"
     assert "Measures.[MovAvg 3M]" in res_dw.equivalent_mdx
     assert "[Order Date].[Fiscal]" in res_dw.equivalent_mdx
+
+
+def test_rank_partition_semantics_and_multi_axis():
+    from app.olap.mdx_translator import translate_to_mdx
+    from app.schemas import OlapQueryRequest
+
+    # KPI Q09 pattern: rows=["category_name", "product_name"], columns=["calendar_year"]
+    mdx_q09 = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["category_name", "product_name"],
+            columns=["calendar_year"],
+            measures=["net_sales_vnd"],
+            olap_mode="WINDOW",
+            window_fn="RANK",
+        )
+    )
+    rank_line = next(line for line in mdx_q09.splitlines() if "MEMBER Measures.[Rank Pos]" in line)
+    share_line = next(line for line in mdx_q09.splitlines() if "MEMBER Measures.[Share Of Partition %]" in line)
+    assert "[Product].[Category Hierarchy].[Product Name]" in rank_line
+    assert "[Calendar Year]" not in rank_line
+    assert "ANCESTOR([Product].[Category Hierarchy].CURRENTMEMBER, [Product].[Category Hierarchy].[Category Name])" in share_line
+    assert "[Order Date].[Calendar].[All]" in share_line
+    assert "[Product].[Category Hierarchy].[All]" not in share_line
+
+    # Cross-hierarchy partition: rows=["region_name", "category_name"] -> denominator resets Category, not Geography
+    mdx_cross = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["region_name", "category_name"],
+            measures=["net_sales_vnd"],
+            olap_mode="WINDOW",
+            window_fn="RANK",
+        )
+    )
+    cross_share = next(line for line in mdx_cross.splitlines() if "MEMBER Measures.[Share Of Partition %]" in line)
+    assert "[Product].[Category Hierarchy].[All]" in cross_share
+    assert "[Geography].[All]" not in cross_share
+
+
+def test_same_hierarchy_levels_collapse_without_duplicate_axis_crossjoin():
+    from app.olap.mdx_translator import translate_to_mdx
+    from app.schemas import OlapQueryRequest
+
+    # Same hierarchy on ROWS (B2C Age Group + Profession) must not CROSSJOIN itself
+    mdx_b2c = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["age_group", "profession"],
+            measures=["net_sales_vnd"],
+        )
+    )
+    rows_line = next(line for line in mdx_b2c.splitlines() if "ON ROWS" in line)
+    assert "CROSSJOIN(" not in rows_line
+    assert "[Customer].[B2C Hierarchy].[Profession].MEMBERS" in rows_line
+
+    # Same hierarchy across ROWS and COLUMNS must not place [Order Date].[Calendar] on both axes
+    mdx_cross_axis = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["calendar_year"],
+            columns=["calendar_month"],
+            measures=["net_sales_vnd"],
+        )
+    )
+    cols_line = next(line for line in mdx_cross_axis.splitlines() if "ON COLUMNS" in line)
+    rows_line_2 = next(line for line in mdx_cross_axis.splitlines() if "ON ROWS" in line)
+    assert "[Order Date].[Calendar]" in rows_line_2
+    assert "[Order Date].[Calendar]" not in cols_line
+
+
+def test_nested_subquery_layers_and_ytd_without_explicit_year():
+    from app.olap.mdx_translator import translate_to_mdx
+    from app.schemas import OlapQueryRequest
+
+    mdx_multi = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["category_name", "region_name"],
+            columns=["calendar_year"],
+            measures=["net_sales_vnd"],
+            filters={
+                "region_name": ["Miền Bắc", "Miền Nam"],
+                "calendar_year": [2025],
+                "calendar_month": [1, 2],
+            },
+        )
+    )
+    select_lines = [line for line in mdx_multi.splitlines() if "SELECT " in line]
+    # Outer SELECT + 2 nested subquery SELECT layers (Calendar Year and Calendar Month separated)
+    assert len(select_lines) == 3
+    for sline in select_lines:
+        assert not ("Calendar Year" in sline and "Calendar Month" in sline)
+
+    # Ruling 2: YTD without year dimension on axes in CALENDAR and FISCAL modes
+    mdx_ytd_cal = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["category_name", "calendar_month"],
+            measures=["net_sales_vnd"],
+            calendar_mode="CALENDAR",
+            olap_mode="WINDOW",
+            window_fn="YTD",
+        )
+    )
+    assert "PERIODSTODATE([Order Date].[Calendar].[Calendar Year], [Order Date].[Calendar].CURRENTMEMBER)" in mdx_ytd_cal
+
+    mdx_ytd_fis = translate_to_mdx(
+        OlapQueryRequest(
+            cube="sales",
+            rows=["category_name", "calendar_month"],
+            measures=["net_sales_vnd"],
+            calendar_mode="FISCAL",
+            olap_mode="WINDOW",
+            window_fn="YTD",
+        )
+    )
+    assert "PERIODSTODATE([Order Date].[Fiscal].[Fiscal Year], [Order Date].[Fiscal].CURRENTMEMBER)" in mdx_ytd_fis

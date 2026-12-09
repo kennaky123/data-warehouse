@@ -544,12 +544,74 @@ def _combine_axis_sets(sets: list[str]) -> str:
     return " * ".join(sets)
 
 
-def _build_dim_axis_set(dim_key: str, plan: ValidatedOlapPlan) -> str:
-    """Build an axis set expression for one dimension, including [All] for ROLLUP/CUBE/GROUPING_SETS."""
-    _, level, all_member = _resolve_dim(dim_key, plan.cube)
-    if plan.olap_mode in ("ROLLUP", "CUBE", "GROUPING_SETS"):
-        return f"{{ {all_member}, {level}.MEMBERS }}"
-    return f"{level}.MEMBERS"
+def _build_axis_dim_sets(
+    dim_keys: tuple[str, ...],
+    plan: ValidatedOlapPlan,
+    excluded_hiers: set[str] | None = None,
+) -> list[str]:
+    """Group axis dimensions by hierarchy so no single axis cross-joins the same hierarchy."""
+    grouped: dict[str, list[str]] = {}
+    for dim_key in dim_keys:
+        hier = _resolve_dim(dim_key, plan.cube)[0]
+        if excluded_hiers and hier in excluded_hiers:
+            continue
+        grouped.setdefault(hier, []).append(dim_key)
+
+    sets: list[str] = []
+    for dims_in_hier in grouped.values():
+        if plan.olap_mode in ("ROLLUP", "CUBE", "GROUPING_SETS"):
+            all_member = _resolve_dim(dims_in_hier[0], plan.cube)[2]
+            level_sets = [f"{_resolve_dim(d, plan.cube)[1]}.MEMBERS" for d in dims_in_hier]
+            sets.append(f"{{ {all_member}, {', '.join(level_sets)} }}")
+        else:
+            leaf_level = _resolve_dim(dims_in_hier[-1], plan.cube)[1]
+            sets.append(f"{leaf_level}.MEMBERS")
+    return sets
+
+
+def _build_rank_window_defs(
+    plan: ValidatedOlapPlan,
+    target_member: str,
+) -> list[str]:
+    """Build WITH MEMBER definitions for RANK() and Share Of Partition % aligned with SQL PARTITION BY."""
+    rank_dim = plan.rows[-1] if plan.rows else plan.all_dims[-1]
+    rank_hier, rank_level, _ = _resolve_dim(rank_dim, plan.cube)
+
+    if len(plan.all_dims) == 1:
+        part_all_member = _resolve_dim(plan.all_dims[0], plan.cube)[2]
+        rank_set = f"{rank_level}.MEMBERS"
+        denom_tuple = f"({target_member}, {part_all_member})"
+    else:
+        part_hier, part_level, _ = _resolve_dim(plan.all_dims[0], plan.cube)
+        if rank_hier == part_hier:
+            rank_set = f"DESCENDANTS(ANCESTOR({part_hier}.CURRENTMEMBER, {part_level}), {rank_level})"
+        else:
+            rank_set = f"{rank_level}.MEMBERS"
+
+        overrides: list[str] = []
+        seen_override_hiers: set[str] = set()
+        for dim_key in plan.all_dims[1:]:
+            d_hier, _, d_all = _resolve_dim(dim_key, plan.cube)
+            if d_hier in seen_override_hiers:
+                continue
+            seen_override_hiers.add(d_hier)
+            if d_hier == part_hier:
+                overrides.append(f"ANCESTOR({part_hier}.CURRENTMEMBER, {part_level})")
+            else:
+                overrides.append(d_all)
+        denom_tuple = f"({', '.join([target_member] + overrides)})"
+
+    return [
+        (
+            "MEMBER Measures.[Rank Pos] AS "
+            f"RANK({rank_hier}.CURRENTMEMBER, ORDER({rank_set}, {target_member}, BDESC))"
+        ),
+        (
+            "MEMBER Measures.[Share Of Partition %] AS "
+            f"IIF({denom_tuple} = 0, NULL, {target_member} / {denom_tuple}), "
+            "FORMAT_STRING = '#0.00%'"
+        ),
+    ]
 
 
 def _build_nested_subquery_from(cube_name: str, subquery_items: list[tuple[str, str]]) -> str:
@@ -621,29 +683,20 @@ def translate_plan_to_mdx(plan: ValidatedOlapPlan) -> str:
                 )
                 measure_members.append("Measures.[YTD Total]")
         elif plan.window_fn == "RANK" and plan.all_dims:
-            rank_hier, rank_level, _ = _resolve_dim(plan.all_dims[-1], plan.cube)
-            part_all_member = _resolve_dim(plan.all_dims[0], plan.cube)[2]
-            member_defs.append(
-                "MEMBER Measures.[Rank Pos] AS "
-                f"RANK({rank_hier}.CURRENTMEMBER, ORDER({rank_level}.MEMBERS, {target_member}, BDESC))"
-            )
-            member_defs.append(
-                "MEMBER Measures.[Share Of Partition %] AS "
-                f"IIF(({target_member}, {part_all_member}) = 0, NULL, {target_member} / ({target_member}, {part_all_member})), "
-                "FORMAT_STRING = '#0.00%'"
-            )
+            member_defs.extend(_build_rank_window_defs(plan, target_member))
             measure_members.extend(["Measures.[Rank Pos]", "Measures.[Share Of Partition %]"])
 
+    row_hierarchies = {_resolve_dim(d, plan.cube)[0] for d in plan.rows}
     col_measure_set = f"{{ {', '.join(measure_members)} }}"
-    if plan.columns:
-        col_dim_sets = [_build_dim_axis_set(d, plan) for d in plan.columns]
+    col_dim_sets = _build_axis_dim_sets(plan.columns, plan, excluded_hiers=row_hierarchies) if plan.columns else []
+    if col_dim_sets:
         columns_expr = f"{_combine_axis_sets(col_dim_sets)} * {col_measure_set}"
     else:
         columns_expr = col_measure_set
 
     rows_clause: str | None = None
     if plan.rows:
-        row_dim_sets = [_build_dim_axis_set(d, plan) for d in plan.rows]
+        row_dim_sets = _build_axis_dim_sets(plan.rows, plan)
         rows_expr = _combine_axis_sets(row_dim_sets)
         if plan.olap_mode == "WINDOW" and plan.window_fn == "RANK":
             rows_expr = f"ORDER({rows_expr}, {target_member}, BDESC)"
