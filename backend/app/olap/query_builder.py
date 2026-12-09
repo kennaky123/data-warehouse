@@ -7,6 +7,7 @@ from typing import Any, Callable
 
 import psycopg
 
+from app.olap.mdx_translator import translate_plan_to_mdx
 from app.olap.whitelist import (
     DIMENSIONS,
     INVENTORY_JOIN_ORDER,
@@ -57,15 +58,6 @@ def _normalize_value(val: Any) -> Any:
     if isinstance(val, Decimal):
         return float(val)
     return val
-
-
-def _build_equivalent_mdx(req: OlapQueryRequest) -> str:
-    """Call Task 8 MDX translator when present, otherwise return an explicit placeholder."""
-    try:
-        from app.olap.mdx_translator import translate_to_mdx  # type: ignore[import-not-found]
-    except ImportError:
-        return f"-- Equivalent MDX pending Task 8 translator (cube={req.cube})"
-    return str(translate_to_mdx(req))
 
 
 def _collect_joins(
@@ -918,7 +910,7 @@ def execute_olap_query(dw_conn: psycopg.Connection, req: OlapQueryRequest) -> Ol
         columns=col_names,
         rows=rows,
         executed_sql=sql,
-        equivalent_mdx=_build_equivalent_mdx(req),
+        equivalent_mdx=translate_plan_to_mdx(plan),
         execution_ms=execution_ms,
         source_layer=source_layer,  # type: ignore[arg-type]
     )
