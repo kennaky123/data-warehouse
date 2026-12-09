@@ -386,3 +386,109 @@ def test_parallel_supplier_and_non_additive_measures_and_empty_slice(dw_conn):
     assert r_empty.rows == []
     assert r_empty.columns == ["category_name", "net_sales_vnd"]
     assert r_empty.execution_ms >= 0
+
+
+def test_semi_additive_rollup_and_drill_across_rollup_do_not_oversum_time(dw_conn):
+    from app.olap.query_builder import execute_olap_query
+    from app.schemas import OlapQueryRequest
+
+    r_std_yr = execute_olap_query(
+        dw_conn,
+        OlapQueryRequest(
+            cube="inventory",
+            rows=["calendar_year"],
+            measures=["ending_stock_qty", "ending_stock_value_vnd"],
+            filters={"calendar_year": [2025]},
+        ),
+    )
+    true_2025_qty = r_std_yr.rows[0]["ending_stock_qty"]
+    true_2025_val = r_std_yr.rows[0]["ending_stock_value_vnd"]
+
+    r_inv_rollup = execute_olap_query(
+        dw_conn,
+        OlapQueryRequest(
+            cube="inventory",
+            rows=["calendar_year", "calendar_month", "warehouse_name"],
+            measures=["ending_stock_qty", "ending_stock_value_vnd"],
+            filters={"calendar_year": [2025]},
+            olap_mode="ROLLUP",
+            limit=500,
+        ),
+    )
+    yr_sub = next(r for r in r_inv_rollup.rows if r["grouping_bitmask"] == 3)
+    grand = next(r for r in r_inv_rollup.rows if r["grouping_bitmask"] == 7)
+    assert yr_sub["ending_stock_qty"] == true_2025_qty
+    assert abs(yr_sub["ending_stock_value_vnd"] - true_2025_val) < 0.01
+    assert grand["ending_stock_qty"] == true_2025_qty
+
+    r_drill_yr = execute_olap_query(
+        dw_conn,
+        OlapQueryRequest(
+            cube="drill_across",
+            rows=["calendar_year"],
+            measures=["net_sales_vnd", "ending_stock_qty", "stock_turnover_ratio"],
+            filters={"calendar_year": [2025]},
+        ),
+    )
+    true_turnover = r_drill_yr.rows[0]["stock_turnover_ratio"]
+
+    r_drill_rollup = execute_olap_query(
+        dw_conn,
+        OlapQueryRequest(
+            cube="drill_across",
+            rows=["calendar_year", "calendar_month", "category_name"],
+            measures=["net_sales_vnd", "ending_stock_qty", "stock_turnover_ratio"],
+            filters={"calendar_year": [2025]},
+            olap_mode="ROLLUP",
+            limit=500,
+        ),
+    )
+    drill_yr_sub = next(r for r in r_drill_rollup.rows if r["grouping_bitmask"] == 3)
+    assert drill_yr_sub["ending_stock_qty"] == true_2025_qty
+    assert drill_yr_sub["stock_turnover_ratio"] == true_turnover
+
+
+def test_line_count_weighted_across_promo_and_territory_bridges(dw_conn):
+    from app.olap.query_builder import execute_olap_query
+    from app.schemas import OlapQueryRequest
+
+    fact_lines = int(dw_conn.execute("SELECT COUNT(*) FROM dw.fact_sales").fetchone()[0])
+
+    for rows in (["promo_code"], ["territory_city"], ["promo_code", "territory_city"]):
+        res = execute_olap_query(
+            dw_conn,
+            OlapQueryRequest(
+                cube="sales",
+                rows=rows,
+                measures=["net_sales_vnd", "line_count"],
+                limit=5000,
+            ),
+        )
+        total_lines = sum(r["line_count"] for r in res.rows)
+        assert abs(total_lines - fact_lines) < 0.5
+
+
+def test_empty_filter_lists_and_int4_overflow_rejected(dw_conn):
+    from app.olap.query_builder import execute_olap_query, get_employee_tree
+    from app.schemas import OlapQueryRequest
+
+    for bad_filters in (
+        {"evil_col": []},
+        {"warehouse_name": []},
+        {"calendar_year": [9999999999]},
+    ):
+        with pytest.raises(ValueError):
+            execute_olap_query(
+                dw_conn,
+                OlapQueryRequest(
+                    cube="sales",
+                    rows=["category_name"],
+                    measures=["net_sales_vnd"],
+                    filters=bad_filters,
+                ),
+            )
+
+    with pytest.raises(ValueError):
+        get_employee_tree(dw_conn, manager_key=9999999999)
+    with pytest.raises(ValueError):
+        get_employee_tree(dw_conn, calendar_year=9999999999)

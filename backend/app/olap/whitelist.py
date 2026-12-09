@@ -490,7 +490,7 @@ MEASURES: dict[str, MeasureSpec] = {
         key="line_count",
         cubes=_SALES_DRILL,
         sql_expr_dw="COUNT(*)",
-        sql_expr_weighted="COUNT(*)",
+        sql_expr_weighted="ROUND(COALESCE(SUM({w}), 0)::NUMERIC, 2)",
         additivity="ADDITIVE",
     ),
     "avg_order_value": MeasureSpec(
@@ -619,17 +619,31 @@ def _dedup_preserve(items: list[str]) -> tuple[str, ...]:
     return tuple(ordered)
 
 
+_PG_INT4_MIN = -2_147_483_648
+_PG_INT4_MAX = 2_147_483_647
+
+
+def validate_pg_int4(val: object, field_name: str) -> int:
+    """Validate and coerce a value to a PostgreSQL 32-bit signed integer."""
+    if isinstance(val, (bool, float)):
+        raise ValueError(f"'{field_name}' expects integer values, got {val!r}")
+    try:
+        parsed = int(val)  # type: ignore[arg-type]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"'{field_name}' expects integer values, got {val!r}") from exc
+    if parsed < _PG_INT4_MIN or parsed > _PG_INT4_MAX:
+        raise ValueError(
+            f"'{field_name}' integer {parsed} is out of PostgreSQL INT4 range [{_PG_INT4_MIN}, {_PG_INT4_MAX}]"
+        )
+    return parsed
+
+
 def _coerce_filter_values(dim: DimensionSpec, raw_vals: list[object]) -> list[str | int]:
     """Validate and coerce filter values according to the whitelisted dimension type."""
     coerced: list[str | int] = []
     for val in raw_vals:
         if dim.value_type == "int":
-            if isinstance(val, (bool, float)):
-                raise ValueError(f"Filter '{dim.key}' expects integer values, got {val!r}")
-            try:
-                coerced.append(int(val))  # type: ignore[arg-type]
-            except (TypeError, ValueError) as exc:
-                raise ValueError(f"Filter '{dim.key}' expects integer values, got {val!r}") from exc
+            coerced.append(validate_pg_int4(val, dim.key))
         else:
             if val is None:
                 raise ValueError(f"Filter '{dim.key}' does not allow null values")
@@ -668,17 +682,19 @@ def validate_olap_request(req: OlapQueryRequest) -> ValidatedOlapPlan:
             raise ValueError(f"Measure '{m_key}' is not supported on cube '{req.cube}'")
 
     normalized_filters: dict[str, list[str | int]] = {}
+    seen_filter_keys: set[str] = set()
     for raw_key, raw_vals in req.filters.items():
-        if not raw_vals:
-            continue
         mapped_key = remap.get(raw_key, raw_key)
         spec = DIMENSIONS.get(mapped_key)
         if spec is None:
             raise ValueError(f"Filter dimension '{raw_key}' is not in the OLAP whitelist")
         if req.cube not in spec.cubes:
             raise ValueError(f"Filter dimension '{raw_key}' is not supported on cube '{req.cube}'")
-        if mapped_key in normalized_filters:
+        if mapped_key in seen_filter_keys:
             raise ValueError(f"Conflicting filters map to '{mapped_key}' under calendar_mode='{req.calendar_mode}'")
+        seen_filter_keys.add(mapped_key)
+        if not raw_vals:
+            continue
         normalized_filters[mapped_key] = _coerce_filter_values(spec, raw_vals)
 
     if req.olap_mode in ("ROLLUP", "CUBE", "GROUPING_SETS"):

@@ -1,6 +1,7 @@
 """Whitelisted SQL/OLAP query builder, MV auto-router, and recursive employee tree."""
 
 from decimal import Decimal
+import itertools
 import time
 from typing import Any, Callable
 
@@ -17,6 +18,7 @@ from app.olap.whitelist import (
     MvSpec,
     ValidatedOlapPlan,
     validate_olap_request,
+    validate_pg_int4,
 )
 from app.schemas import OlapQueryRequest, OlapQueryResponse
 
@@ -322,11 +324,172 @@ def _compile_sales_dw_query(plan: ValidatedOlapPlan) -> tuple[str, list[Any], st
     return "\n".join(lines), params, "dw"
 
 
+def _expand_grouping_sets(all_dims: tuple[str, ...], olap_mode: str) -> list[tuple[str, ...]]:
+    """Expand ROLLUP, CUBE, or GROUPING_SETS into explicit dimension tuples."""
+    if olap_mode == "ROLLUP":
+        return [all_dims[:k] for k in range(len(all_dims), -1, -1)]
+    if olap_mode == "CUBE":
+        return [
+            combo
+            for r in range(len(all_dims), -1, -1)
+            for combo in itertools.combinations(all_dims, r)
+        ]
+    if olap_mode == "GROUPING_SETS":
+        if len(all_dims) == 1:
+            return [all_dims, ()]
+        return [all_dims] + [(d,) for d in all_dims] + [()]
+    return [all_dims]
+
+
+def _group_sets_by_time_scope(
+    all_dims: tuple[str, ...],
+    olap_mode: str,
+) -> list[tuple[tuple[str, ...], list[tuple[str, ...]]]]:
+    """Group expanded grouping sets by their active time-dimension subset."""
+    time_dims = tuple(d for d in all_dims if DIMENSIONS[d].time_hierarchy is not None)
+    grouped: dict[tuple[str, ...], list[tuple[str, ...]]] = {}
+    for gset in _expand_grouping_sets(all_dims, olap_mode):
+        t_scope = tuple(d for d in time_dims if d in gset)
+        grouped.setdefault(t_scope, []).append(gset)
+    return list(grouped.items())
+
+
+def _build_scoped_grouping_branch(
+    all_dims: tuple[str, ...],
+    time_scope: tuple[str, ...],
+    sets_for_scope: list[tuple[str, ...]],
+    dim_expr_fn: Callable[[str], str],
+    measure_selects: list[str],
+    from_sql: str,
+    where_clauses: list[str],
+) -> str:
+    """Build one time-scoped SELECT branch with exact GROUPING bitmask calculation."""
+    n = len(all_dims)
+    time_dims_set = {d for d in all_dims if DIMENSIONS[d].time_hierarchy is not None}
+    time_scope_set = set(time_scope)
+    non_time_in_scope = [
+        d for d in all_dims if d not in time_dims_set and any(d in s for s in sets_for_scope)
+    ]
+    non_time_set = set(non_time_in_scope)
+
+    select_parts: list[str] = []
+    const_mask = 0
+    bit_terms: list[str] = []
+    for idx, d in enumerate(all_dims):
+        bit_weight = 1 << (n - 1 - idx)
+        if d in time_dims_set:
+            if d in time_scope_set:
+                select_parts.append(f"{dim_expr_fn(d)} AS {d}")
+            else:
+                select_parts.append(f"NULL::INT AS {d}")
+                const_mask += bit_weight
+        else:
+            if d in non_time_set:
+                select_parts.append(f"{dim_expr_fn(d)} AS {d}")
+                bit_terms.append(f"(GROUPING({dim_expr_fn(d)}) * {bit_weight})")
+            else:
+                select_parts.append(f"NULL::TEXT AS {d}")
+                const_mask += bit_weight
+
+    select_parts.extend(measure_selects)
+    if bit_terms:
+        expr_parts = ([str(const_mask)] if const_mask else []) + bit_terms
+        select_parts.append(f"({' + '.join(expr_parts)}) AS grouping_bitmask")
+    else:
+        select_parts.append(f"{const_mask} AS grouping_bitmask")
+
+    lines = [f"SELECT {', '.join(select_parts)}", from_sql]
+    if where_clauses:
+        lines.append("WHERE " + " AND ".join(where_clauses))
+
+    if time_scope or non_time_in_scope:
+        gset_strs = []
+        for gset in sets_for_scope:
+            exprs = [dim_expr_fn(d) for d in all_dims if d in gset]
+            gset_strs.append(f"({', '.join(exprs)})")
+        lines.append(f"GROUP BY GROUPING SETS ({', '.join(gset_strs)})")
+
+    return "\n".join(lines)
+
+
 def _compile_inventory_dw_query(plan: ValidatedOlapPlan) -> tuple[str, list[Any], str]:
     """Compile a semi-additive inventory query using MAX(inv.snapshot_date_key) CTE."""
     time_dims = [d for d in plan.all_dims if DIMENSIONS[d].time_hierarchy is not None]
     time_filters = {k: v for k, v in plan.filters.items() if DIMENSIONS[k].time_hierarchy is not None}
     non_time_filters = {k: v for k, v in plan.filters.items() if DIMENSIONS[k].time_hierarchy is None}
+
+    if plan.olap_mode in ("ROLLUP", "CUBE", "GROUPING_SETS") and time_dims:
+        all_time_cols = [f"t.{d}" for d in time_dims]
+        dates_where, time_params = _build_filter_clauses(
+            time_filters, lambda k: str(DIMENSIONS[k].sql_expr_inventory)
+        )
+        dates_where_sql = f"\n    WHERE {' AND '.join(dates_where)}" if dates_where else ""
+        dates_cte = (
+            "inv_dates AS (\n"
+            f"    SELECT inv.snapshot_date_key, {', '.join(all_time_cols)}\n"
+            "    FROM dw.fact_inventory_snapshot inv\n"
+            "    JOIN dw.dim_time t ON inv.snapshot_date_key = t.time_key"
+            f"{dates_where_sql}\n"
+            ")"
+        )
+
+        scopes = _group_sets_by_time_scope(plan.all_dims, plan.olap_mode)
+        ctes = [dates_cte]
+        branches: list[str] = []
+        params: list[Any] = list(time_params)
+
+        measure_selects = [f"{MEASURES[m].sql_expr_dw} AS {m}" for m in plan.measures]
+        for idx, (time_scope, sets_for_scope) in enumerate(scopes):
+            ipe_name = f"inv_period_end_{idx}"
+            t_cols = [f"inv.{d}" for d in time_scope]
+            ipe_prefix = f"{', '.join(t_cols)}, " if t_cols else ""
+            ipe_group = f"\n    GROUP BY {', '.join(t_cols)}" if t_cols else ""
+            ctes.append(
+                f"{ipe_name} AS (\n"
+                f"    SELECT {ipe_prefix}MAX(inv.snapshot_date_key) AS last_snapshot_date_key\n"
+                "    FROM inv_dates inv"
+                f"{ipe_group}\n"
+                ")"
+            )
+
+            active_non_time = {
+                d for s in sets_for_scope for d in s if DIMENSIONS[d].time_hierarchy is None
+            }
+            join_keys = _collect_joins(
+                set(time_scope) | active_non_time | set(non_time_filters.keys()),
+                INVENTORY_JOIN_ORDER,
+                "joins_inventory",
+            )
+            from_lines = [
+                f"FROM {ipe_name} ipe",
+                "JOIN dw.fact_inventory_snapshot inv ON inv.snapshot_date_key = ipe.last_snapshot_date_key",
+            ] + [_INVENTORY_JOIN_SQL[j] for j in join_keys]
+            non_time_clauses, non_time_params = _build_filter_clauses(
+                non_time_filters, lambda k: str(DIMENSIONS[k].sql_expr_inventory)
+            )
+            params.extend(non_time_params)
+
+            branch_sql = _build_scoped_grouping_branch(
+                plan.all_dims,
+                time_scope,
+                sets_for_scope,
+                lambda k: str(DIMENSIONS[k].sql_expr_inventory),
+                measure_selects,
+                "\n".join(from_lines),
+                non_time_clauses,
+            )
+            branches.append(f"(\n{branch_sql}\n)")
+
+        order_sql = _build_order_by_clause(list(plan.all_dims), has_bitmask=True)
+        params.append(plan.limit)
+        sql = (
+            "WITH "
+            + ",\n".join(ctes)
+            + "\n"
+            + "\nUNION ALL\n".join(branches)
+            + f"\n{order_sql}\nLIMIT %s"
+        )
+        return sql, params, "dw"
 
     time_selects = [f"t.{d}" for d in time_dims]
     ipe_select_prefix = f"{', '.join(time_selects)}, " if time_selects else ""
@@ -489,6 +652,165 @@ def _compile_drill_across_query(plan: ValidatedOlapPlan) -> tuple[str, list[Any]
     )
 
     if plan.olap_mode in ("ROLLUP", "CUBE", "GROUPING_SETS"):
+        if time_dims:
+            all_time_cols = [f"t.{d}" for d in time_dims]
+            dates_where, inv_time_params = _build_filter_clauses(
+                time_filters, lambda k: str(DIMENSIONS[k].sql_expr_inventory)
+            )
+            dates_where_sql = f"\n    WHERE {' AND '.join(dates_where)}" if dates_where else ""
+            dates_cte = (
+                "inv_dates AS (\n"
+                f"    SELECT inv.snapshot_date_key, {', '.join(all_time_cols)}\n"
+                "    FROM dw.fact_inventory_snapshot inv\n"
+                "    JOIN dw.dim_time t ON inv.snapshot_date_key = t.time_key"
+                f"{dates_where_sql}\n"
+                ")"
+            )
+
+            ctes = [sales_cte, dates_cte]
+            branches: list[str] = []
+            params = sales_params + inv_time_params
+            scopes = _group_sets_by_time_scope(plan.all_dims, plan.olap_mode)
+
+            outer_measure_selects: list[str] = []
+            for m in plan.measures:
+                if m == "line_count":
+                    outer_measure_selects.append("COALESCE(SUM(dj.line_count), 0) AS line_count")
+                elif m in ("quantity", "ending_stock_qty"):
+                    outer_measure_selects.append(f"COALESCE(SUM(dj.{m}), 0) AS {m}")
+                elif m in ("net_sales_vnd", "gross_profit_vnd", "ending_stock_value_vnd"):
+                    outer_measure_selects.append(f"ROUND(COALESCE(SUM(dj.{m}), 0)::NUMERIC, 2) AS {m}")
+                elif m == "stock_turnover_ratio":
+                    outer_measure_selects.append(
+                        "ROUND(COALESCE(SUM(dj._sold_qty), 0)::NUMERIC / NULLIF(COALESCE(SUM(dj._ending_stock_qty), 0), 0), 2) AS stock_turnover_ratio"
+                    )
+
+            for idx, (time_scope, sets_for_scope) in enumerate(scopes):
+                ipe_name = f"inv_period_end_{idx}"
+                t_cols = [f"inv.{d}" for d in time_scope]
+                ipe_prefix_s = f"{', '.join(t_cols)}, " if t_cols else ""
+                ipe_group_s = f"\n    GROUP BY {', '.join(t_cols)}" if t_cols else ""
+                ctes.append(
+                    f"{ipe_name} AS (\n"
+                    f"    SELECT {ipe_prefix_s}MAX(inv.snapshot_date_key) AS last_snapshot_date_key\n"
+                    "    FROM inv_dates inv"
+                    f"{ipe_group_s}\n"
+                    ")"
+                )
+
+                active_non_time = [
+                    d for d in plan.all_dims
+                    if DIMENSIONS[d].time_hierarchy is None and any(d in s for s in sets_for_scope)
+                ]
+                scope_dims = [d for d in plan.all_dims if d in time_scope or d in active_non_time]
+
+                # Roll up sales_agg to scope_dims
+                s_scope_selects = [f"sa.{d} AS {d}" for d in scope_dims]
+                for m in sales_measures:
+                    if m == "line_count":
+                        s_scope_selects.append("COALESCE(SUM(sa.line_count), 0) AS line_count")
+                    elif m == "quantity":
+                        s_scope_selects.append("COALESCE(SUM(sa.quantity), 0) AS quantity")
+                    else:
+                        s_scope_selects.append(f"ROUND(COALESCE(SUM(sa.{m}), 0)::NUMERIC, 2) AS {m}")
+                if need_turnover:
+                    s_scope_selects.append("COALESCE(SUM(sa._sold_qty), 0) AS _sold_qty")
+                s_scope_group = (
+                    f"\n    GROUP BY {', '.join(f'sa.{d}' for d in scope_dims)}"
+                    if scope_dims
+                    else ""
+                )
+                sales_scope_name = f"sales_scope_{idx}"
+                ctes.append(
+                    f"{sales_scope_name} AS (\n"
+                    f"    SELECT {', '.join(s_scope_selects)}\n"
+                    "    FROM sales_agg sa"
+                    f"{s_scope_group}\n"
+                    ")"
+                )
+
+                # Aggregate inventory at this time_scope's MAX(snapshot_date_key)
+                inv_scope_joins = _collect_joins(
+                    set(scope_dims) | set(non_time_filters.keys()),
+                    INVENTORY_JOIN_ORDER,
+                    "joins_inventory",
+                )
+                inv_scope_selects = [f"{DIMENSIONS[d].sql_expr_inventory} AS {d}" for d in scope_dims]
+                for m in inv_measures:
+                    inv_scope_selects.append(f"{MEASURES[m].sql_expr_dw} AS {m}")
+                if need_turnover:
+                    inv_scope_selects.append("COALESCE(SUM(inv.quantity_on_hand), 0) AS _ending_stock_qty")
+                inv_sc_where, inv_sc_params = _build_filter_clauses(
+                    non_time_filters, lambda k: str(DIMENSIONS[k].sql_expr_inventory)
+                )
+                params.extend(inv_sc_params)
+                inv_sc_joins_sql = (
+                    ("\n    " + "\n    ".join(_INVENTORY_JOIN_SQL[j] for j in inv_scope_joins))
+                    if inv_scope_joins
+                    else ""
+                )
+                inv_sc_where_sql = f"\n    WHERE {' AND '.join(inv_sc_where)}" if inv_sc_where else ""
+                inv_sc_group = (
+                    f"\n    GROUP BY {', '.join(str(DIMENSIONS[d].sql_expr_inventory) for d in scope_dims)}"
+                    if scope_dims
+                    else ""
+                )
+                inv_scope_name = f"inv_agg_{idx}"
+                ctes.append(
+                    f"{inv_scope_name} AS (\n"
+                    f"    SELECT {', '.join(inv_scope_selects)}\n"
+                    f"    FROM {ipe_name} ipe\n"
+                    "    JOIN dw.fact_inventory_snapshot inv ON inv.snapshot_date_key = ipe.last_snapshot_date_key"
+                    f"{inv_sc_joins_sql}"
+                    f"{inv_sc_where_sql}"
+                    f"{inv_sc_group}\n"
+                    ")"
+                )
+
+                sc_join = (
+                    f"FULL OUTER JOIN {inv_scope_name} i ON {' AND '.join(f's.{d} = i.{d}' for d in scope_dims)}"
+                    if scope_dims
+                    else f"CROSS JOIN {inv_scope_name} i"
+                )
+                dj_selects = [f"COALESCE(s.{d}, i.{d}) AS {d}" for d in scope_dims]
+                for m in sales_measures:
+                    dj_selects.append(f"COALESCE(s.{m}, 0) AS {m}")
+                for m in inv_measures:
+                    dj_selects.append(f"COALESCE(i.{m}, 0) AS {m}")
+                if need_turnover:
+                    dj_selects.append("COALESCE(s._sold_qty, 0) AS _sold_qty")
+                    dj_selects.append("COALESCE(i._ending_stock_qty, 0) AS _ending_stock_qty")
+                dj_name = f"drill_joined_{idx}"
+                ctes.append(
+                    f"{dj_name} AS (\n"
+                    f"    SELECT {', '.join(dj_selects)}\n"
+                    f"    FROM {sales_scope_name} s\n"
+                    f"    {sc_join}\n"
+                    ")"
+                )
+
+                branch_sql = _build_scoped_grouping_branch(
+                    plan.all_dims,
+                    time_scope,
+                    sets_for_scope,
+                    lambda k: f"dj.{k}",
+                    outer_measure_selects,
+                    f"FROM {dj_name} dj",
+                    [],
+                )
+                branches.append(f"(\n{branch_sql}\n)")
+
+            order_sql = _build_order_by_clause(list(plan.all_dims), has_bitmask=True)
+            params.append(plan.limit)
+            sql = (
+                "WITH "
+                + ",\n".join(ctes)
+                + "\n"
+                + "\nUNION ALL\n".join(branches)
+                + f"\n{order_sql}\nLIMIT %s"
+            )
+            return sql, params, "dw"
+
         joined_selects = [f"COALESCE(s.{d}, i.{d}) AS {d}" for d in plan.all_dims]
         for m in sales_measures:
             joined_selects.append(f"COALESCE(s.{m}, 0) AS {m}")
@@ -608,10 +930,10 @@ def get_employee_tree(
     calendar_year: int | None = None,
 ) -> list[dict[str, Any]]:
     """Return the recursive employee hierarchy with personal, rolled-up team sales, and territories."""
-    if manager_key is not None and (isinstance(manager_key, bool) or not isinstance(manager_key, int)):
-        raise ValueError(f"manager_key must be an integer, got {manager_key!r}")
-    if calendar_year is not None and (isinstance(calendar_year, bool) or not isinstance(calendar_year, int)):
-        raise ValueError(f"calendar_year must be an integer, got {calendar_year!r}")
+    if manager_key is not None:
+        manager_key = validate_pg_int4(manager_key, "manager_key")
+    if calendar_year is not None:
+        calendar_year = validate_pg_int4(calendar_year, "calendar_year")
 
     params: list[Any] = []
     if manager_key is not None:
