@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
 from app.db import close_pools, get_dw_pool, get_oltp_pool, init_pools
+from app.routers import demo_router, shop_router
 from app.schemas import HealthResponse
 
 
@@ -70,6 +71,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if payload.status == "ok":
             return payload
         return JSONResponse(status_code=503, content=payload.model_dump())
+
+    application.include_router(shop_router)
+    application.include_router(demo_router)
 
     return application
 
