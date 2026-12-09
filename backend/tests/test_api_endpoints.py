@@ -1,6 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 import os
+import threading
 from typing import Any
 
 import psycopg
@@ -459,3 +461,120 @@ def test_demo_status_returns_404_for_missing_demo_entities(client):
     r_prod = client.get("/api/v1/demo/status", params={"product_id": 999999})
     assert r_prod.status_code == 404
     assert "999999" in str(r_prod.json().get("detail", ""))
+
+
+def test_shop_order_partial_shipping_geo_resolves_or_rejects(client, oltp_conn):
+    cat = client.get("/api/v1/shop/catalog").json()
+    prod = cat["products"][0]
+    cust = cat["customers"][0]
+    emp = cat["employees"][0]
+
+    inv_before = oltp_conn.execute(
+        """
+        SELECT warehouse_id, quantity_on_hand, updated_at
+        FROM public.inventory_balances
+        WHERE product_id = %s
+        ORDER BY warehouse_id
+        """,
+        (prod["id"],),
+    ).fetchall()
+
+    created_orders: list[str] = []
+    try:
+        # Province without city -> 422
+        r_prov_only = client.post(
+            "/api/v1/shop/orders",
+            json={
+                "customer_id": cust["id"],
+                "employee_id": emp["id"],
+                "items": [{"product_id": prod["id"], "quantity": 1}],
+                "shipping_province": "Đà Nẵng",
+            },
+        )
+        if r_prov_only.status_code == 201:
+            created_orders.append(r_prov_only.json()["order_no"])
+        assert r_prov_only.status_code == 422
+
+        # Unknown city without province -> 422
+        r_unknown_city = client.post(
+            "/api/v1/shop/orders",
+            json={
+                "customer_id": cust["id"],
+                "employee_id": emp["id"],
+                "items": [{"product_id": prod["id"], "quantity": 1}],
+                "shipping_city": "Atlantis City",
+            },
+        )
+        if r_unknown_city.status_code == 201:
+            created_orders.append(r_unknown_city.json()["order_no"])
+        assert r_unknown_city.status_code == 422
+
+        # Known city without province -> auto-resolves shipping_province from dim_geography
+        r_city_only = client.post(
+            "/api/v1/shop/orders",
+            json={
+                "customer_id": cust["id"],
+                "employee_id": emp["id"],
+                "items": [{"product_id": prod["id"], "quantity": 1}],
+                "shipping_city": "Đà Nẵng",
+            },
+        )
+        assert r_city_only.status_code == 201
+        order_no = r_city_only.json()["order_no"]
+        created_orders.append(order_no)
+
+        oltp_conn.rollback()
+        row = oltp_conn.execute(
+            "SELECT shipping_city, shipping_province, shipping_country FROM public.orders WHERE order_no = %s",
+            (order_no,),
+        ).fetchone()
+        assert row == ("Đà Nẵng", "Đà Nẵng", "Vietnam")
+    finally:
+        for ord_no in created_orders:
+            _cleanup_order_and_restore_inventory(ord_no, prod["id"], inv_before)
+
+
+def test_demo_customer_scd2_rejects_province_without_city_and_checks_country(client, oltp_conn):
+    cust_snap = _snapshot_customer(oltp_conn, 1)
+    try:
+        r_prov_only = client.patch(
+            "/api/v1/demo/customers/1",
+            json={"mode": "SCD2", "province_name": "Đà Nẵng"},
+        )
+        assert r_prov_only.status_code == 422
+
+        r_bad_country = client.patch(
+            "/api/v1/demo/customers/1",
+            json={"mode": "SCD2", "city_name": "Đà Nẵng", "country_name": "Mars"},
+        )
+        assert r_bad_country.status_code == 422
+    finally:
+        _restore_customer(1, cust_snap)
+
+
+def test_demo_concurrent_1click_product_updates_do_not_lose_increments(client, oltp_conn):
+    prod_snap = _snapshot_product(oltp_conn, 1)
+    initial_price = Decimal(prod_snap[1])
+    initial_cost = Decimal(prod_snap[2])
+
+    try:
+        barrier = threading.Barrier(4)
+
+        def _hit_patch() -> int:
+            barrier.wait(timeout=5)
+            resp = client.patch("/api/v1/demo/products/1", json={})
+            return resp.status_code
+
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            statuses = list(executor.map(lambda _: _hit_patch(), range(4)))
+        assert statuses == [200, 200, 200, 200]
+
+        oltp_conn.rollback()
+        row = oltp_conn.execute(
+            "SELECT list_price_vnd, unit_cost_vnd FROM public.products WHERE id = 1"
+        ).fetchone()
+        assert row is not None
+        assert Decimal(row[0]) == initial_price + Decimal("4000000.00")
+        assert Decimal(row[1]) == initial_cost + Decimal("2000000.00")
+    finally:
+        _restore_product(1, prod_snap)

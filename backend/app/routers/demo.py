@@ -220,18 +220,8 @@ def update_demo_customer(
     dw_conn: psycopg.Connection = Depends(get_dw_conn),
 ) -> DemoCustomerMutationResponse:
     """Mutate an OLTP customer strictly in SCD1 or SCD2 mode for live ETL demonstration."""
-    existing = oltp_conn.execute(
-        """
-        SELECT id, customer_code, full_name, email, phone, customer_type,
-               customer_segment, loyalty_tier, city_name, province_name, country_name,
-               updated_at
-        FROM public.customers
-        WHERE id = %s
-        """,
-        (customer_id,),
-    ).fetchone()
-    if existing is None:
-        raise HTTPException(status_code=404, detail=f"Customer {customer_id} not found")
+    use_default_toggle = False
+    static_updates: dict[str, str] = {}
 
     if req.mode == "SCD1":
         if any(
@@ -249,19 +239,15 @@ def update_demo_customer(
                 detail="SCD1 mode only accepts full_name, phone, or email",
             )
 
-        updates: dict[str, str] = {}
         if req.full_name is None and req.phone is None and req.email is None:
-            current_phone = str(existing[4])
-            updates["phone"] = (
-                _DEFAULT_PHONE_B if current_phone == _DEFAULT_PHONE_A else _DEFAULT_PHONE_A
-            )
+            use_default_toggle = True
         else:
             if req.full_name is not None:
-                updates["full_name"] = _require_non_blank(req.full_name, "full_name")
+                static_updates["full_name"] = _require_non_blank(req.full_name, "full_name")
             if req.phone is not None:
-                updates["phone"] = _require_non_blank(req.phone, "phone")
+                static_updates["phone"] = _require_non_blank(req.phone, "phone")
             if req.email is not None:
-                updates["email"] = _require_non_blank(req.email, "email")
+                static_updates["email"] = _require_non_blank(req.email, "email")
     else:
         if any(val is not None for val in (req.full_name, req.phone, req.email)):
             raise HTTPException(
@@ -269,7 +255,6 @@ def update_demo_customer(
                 detail="SCD2 mode only accepts city_name, province_name, country_name, loyalty_tier, or customer_segment",
             )
 
-        updates = {}
         if all(
             val is None
             for val in (
@@ -280,33 +265,43 @@ def update_demo_customer(
                 req.customer_segment,
             )
         ):
-            current_city = str(existing[8])
-            if current_city == "Hà Nội":
-                updates = {
-                    "city_name": "Đà Nẵng",
-                    "province_name": "Đà Nẵng",
-                    "country_name": "Vietnam",
-                    "loyalty_tier": "PLATINUM",
-                }
-            else:
-                updates = {
-                    "city_name": "Hà Nội",
-                    "province_name": "Hà Nội",
-                    "country_name": "Vietnam",
-                    "loyalty_tier": "SILVER",
-                }
+            use_default_toggle = True
         else:
+            if req.city_name is None and (
+                req.province_name is not None or req.country_name is not None
+            ):
+                raise HTTPException(
+                    status_code=422,
+                    detail="SCD2 geography updates require city_name",
+                )
+
+            cleaned_country = (
+                _require_non_blank(req.country_name, "country_name")
+                if req.country_name is not None
+                else None
+            )
+            cleaned_province = (
+                _require_non_blank(req.province_name, "province_name")
+                if req.province_name is not None
+                else None
+            )
+
             if req.city_name is not None:
                 cleaned_city = _require_non_blank(req.city_name, "city_name")
-                if req.province_name is None:
+                if cleaned_province is None:
+                    geo_params: list[str] = [cleaned_city]
+                    country_filter = ""
+                    if cleaned_country is not None:
+                        country_filter = "AND LOWER(country_name) = LOWER(%s)"
+                        geo_params.append(cleaned_country)
                     geo_row = dw_conn.execute(
-                        """
+                        f"""
                         SELECT city_name, province_name, country_name
                         FROM dw.dim_geography
-                        WHERE LOWER(city_name) = LOWER(%s) AND city_key > 0
+                        WHERE LOWER(city_name) = LOWER(%s) AND city_key > 0 {country_filter}
                         LIMIT 1
                         """,
-                        (cleaned_city,),
+                        geo_params,
                     ).fetchone()
                     if geo_row is None:
                         raise HTTPException(
@@ -316,29 +311,66 @@ def update_demo_customer(
                                 "provide province_name explicitly or use /inject-bad-record"
                             ),
                         )
-                    updates["city_name"] = str(geo_row[0])
-                    updates["province_name"] = str(geo_row[1])
-                    if req.country_name is None:
-                        updates["country_name"] = str(geo_row[2])
+                    static_updates["city_name"] = str(geo_row[0])
+                    static_updates["province_name"] = str(geo_row[1])
+                    static_updates["country_name"] = cleaned_country or str(geo_row[2])
                 else:
-                    updates["city_name"] = cleaned_city
-            if req.province_name is not None:
-                updates["province_name"] = _require_non_blank(req.province_name, "province_name")
-            if req.country_name is not None:
-                updates["country_name"] = _require_non_blank(req.country_name, "country_name")
+                    static_updates["city_name"] = cleaned_city
+                    static_updates["province_name"] = cleaned_province
+                    if cleaned_country is not None:
+                        static_updates["country_name"] = cleaned_country
+
             if req.loyalty_tier is not None:
-                updates["loyalty_tier"] = req.loyalty_tier
+                static_updates["loyalty_tier"] = req.loyalty_tier
             if req.customer_segment is not None:
-                updates["customer_segment"] = _require_non_blank(
+                static_updates["customer_segment"] = _require_non_blank(
                     req.customer_segment, "customer_segment"
                 )
 
-    set_clauses = [f"{col} = %s" for col in updates]
-    set_clauses.append("updated_at = NOW()")
-    params = [*updates.values(), customer_id]
-
     try:
         with oltp_conn.transaction():
+            existing = oltp_conn.execute(
+                """
+                SELECT phone, city_name
+                FROM public.customers
+                WHERE id = %s
+                FOR UPDATE
+                """,
+                (customer_id,),
+            ).fetchone()
+            if existing is None:
+                raise HTTPException(status_code=404, detail=f"Customer {customer_id} not found")
+
+            updates = dict(static_updates)
+            if use_default_toggle:
+                if req.mode == "SCD1":
+                    current_phone = str(existing[0])
+                    updates["phone"] = (
+                        _DEFAULT_PHONE_B
+                        if current_phone == _DEFAULT_PHONE_A
+                        else _DEFAULT_PHONE_A
+                    )
+                else:
+                    current_city = str(existing[1])
+                    if current_city == "Hà Nội":
+                        updates = {
+                            "city_name": "Đà Nẵng",
+                            "province_name": "Đà Nẵng",
+                            "country_name": "Vietnam",
+                            "loyalty_tier": "PLATINUM",
+                        }
+                    else:
+                        updates = {
+                            "city_name": "Hà Nội",
+                            "province_name": "Hà Nội",
+                            "country_name": "Vietnam",
+                            "loyalty_tier": "SILVER",
+                        }
+
+            set_clauses = [f"{col} = %s" for col in updates]
+            set_clauses.append("updated_at = NOW()")
+            params = [*updates.values(), customer_id]
+
             updated_row = oltp_conn.execute(
                 f"""
                 UPDATE public.customers
@@ -371,48 +403,51 @@ def update_demo_product(
     oltp_conn: psycopg.Connection = Depends(get_oltp_conn),
 ) -> DemoProductMutationResponse:
     """Mutate an OLTP product's pricing/attributes for live SCD2 demonstration."""
-    existing = oltp_conn.execute(
-        """
-        SELECT id, sku, name, brand, list_price_vnd, unit_cost_vnd,
-               is_discontinued, updated_at
-        FROM public.products
-        WHERE id = %s
-        """,
-        (product_id,),
-    ).fetchone()
-    if existing is None:
-        raise HTTPException(status_code=404, detail=f"Product {product_id} not found")
-
-    updates: dict[str, object] = {}
-    if all(
+    use_default_increment = all(
         val is None
         for val in (req.list_price_vnd, req.unit_cost_vnd, req.name, req.is_discontinued)
-    ):
-        updates["list_price_vnd"] = (Decimal(existing[4]) + Decimal("1000000.00")).quantize(
-            _QUANT_2, rounding=ROUND_HALF_UP
-        )
-        updates["unit_cost_vnd"] = (Decimal(existing[5]) + Decimal("500000.00")).quantize(
-            _QUANT_2, rounding=ROUND_HALF_UP
-        )
-    else:
+    )
+    static_updates: dict[str, object] = {}
+    if not use_default_increment:
         if req.list_price_vnd is not None:
-            updates["list_price_vnd"] = Decimal(str(req.list_price_vnd)).quantize(
+            static_updates["list_price_vnd"] = Decimal(str(req.list_price_vnd)).quantize(
                 _QUANT_2, rounding=ROUND_HALF_UP
             )
         if req.unit_cost_vnd is not None:
-            updates["unit_cost_vnd"] = Decimal(str(req.unit_cost_vnd)).quantize(
+            static_updates["unit_cost_vnd"] = Decimal(str(req.unit_cost_vnd)).quantize(
                 _QUANT_2, rounding=ROUND_HALF_UP
             )
         if req.name is not None:
-            updates["name"] = _require_non_blank(req.name, "name")
+            static_updates["name"] = _require_non_blank(req.name, "name")
         if req.is_discontinued is not None:
-            updates["is_discontinued"] = req.is_discontinued
-
-    set_clauses = [f"{col} = %s" for col in updates]
-    set_clauses.append("updated_at = NOW()")
-    params = [*updates.values(), product_id]
+            static_updates["is_discontinued"] = req.is_discontinued
 
     with oltp_conn.transaction():
+        existing = oltp_conn.execute(
+            """
+            SELECT list_price_vnd, unit_cost_vnd
+            FROM public.products
+            WHERE id = %s
+            FOR UPDATE
+            """,
+            (product_id,),
+        ).fetchone()
+        if existing is None:
+            raise HTTPException(status_code=404, detail=f"Product {product_id} not found")
+
+        updates = dict(static_updates)
+        if use_default_increment:
+            updates["list_price_vnd"] = (Decimal(existing[0]) + Decimal("1000000.00")).quantize(
+                _QUANT_2, rounding=ROUND_HALF_UP
+            )
+            updates["unit_cost_vnd"] = (Decimal(existing[1]) + Decimal("500000.00")).quantize(
+                _QUANT_2, rounding=ROUND_HALF_UP
+            )
+
+        set_clauses = [f"{col} = %s" for col in updates]
+        set_clauses.append("updated_at = NOW()")
+        params = [*updates.values(), product_id]
+
         updated_row = oltp_conn.execute(
             f"""
             UPDATE public.products

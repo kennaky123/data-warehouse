@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 import psycopg
 
 from app.config import get_settings
-from app.db import get_oltp_conn
+from app.db import get_dw_conn, get_oltp_conn
 from app.schemas import (
     CreateOrderRequest,
     CreateOrderResponse,
@@ -304,11 +304,53 @@ def get_shop_catalog(
 def create_shop_order(
     req: CreateOrderRequest,
     oltp_conn: psycopg.Connection = Depends(get_oltp_conn),
+    dw_conn: psycopg.Connection = Depends(get_dw_conn),
 ) -> CreateOrderResponse:
     """Create an OLTP order atomically with inventory locking, FX conversion, and promo split."""
     shipping_city_in = _clean_optional_text(req.shipping_city, "shipping_city")
     shipping_province_in = _clean_optional_text(req.shipping_province, "shipping_province")
     shipping_country_in = _clean_optional_text(req.shipping_country, "shipping_country")
+
+    if shipping_city_in is None and (
+        shipping_province_in is not None or shipping_country_in is not None
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="shipping_province and shipping_country overrides require shipping_city",
+        )
+
+    resolved_shipping: tuple[str, str, str] | None = None
+    if shipping_city_in is not None:
+        if shipping_province_in is None:
+            geo_params: list[str] = [shipping_city_in]
+            country_filter = ""
+            if shipping_country_in is not None:
+                country_filter = "AND LOWER(country_name) = LOWER(%s)"
+                geo_params.append(shipping_country_in)
+            geo_row = dw_conn.execute(
+                f"""
+                SELECT city_name, province_name, country_name
+                FROM dw.dim_geography
+                WHERE LOWER(city_name) = LOWER(%s) AND city_key > 0 {country_filter}
+                LIMIT 1
+                """,
+                geo_params,
+            ).fetchone()
+            if geo_row is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        f"Unknown shipping_city {shipping_city_in!r}; "
+                        "provide shipping_province explicitly"
+                    ),
+                )
+            resolved_shipping = (str(geo_row[0]), str(geo_row[1]), str(geo_row[2]))
+        else:
+            resolved_shipping = (
+                shipping_city_in,
+                shipping_province_in,
+                shipping_country_in or "",
+            )
 
     settings = get_settings()
     promo_weights = _compute_allocation_weights(req.promotion_ids)
@@ -440,9 +482,13 @@ def create_shop_order(
         )
         order_no = f"ORD-{order_dt.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
-        shipping_city = shipping_city_in or str(cust_row[0])
-        shipping_province = shipping_province_in or str(cust_row[1])
-        shipping_country = shipping_country_in or str(cust_row[2])
+        if resolved_shipping is not None:
+            shipping_city, shipping_province, resolved_country = resolved_shipping
+            shipping_country = resolved_country or str(cust_row[2])
+        else:
+            shipping_city = str(cust_row[0])
+            shipping_province = str(cust_row[1])
+            shipping_country = str(cust_row[2])
 
         inserted_order = oltp_conn.execute(
             """
