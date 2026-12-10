@@ -2,12 +2,16 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   ApiError,
   createShopOrder,
+  getBenchmarkHistory,
+  getEmployeeTree,
   getEtlRuns,
   getHealth,
+  getMdxReference,
   getScdHistory,
   getSchemaMetadata,
   getShopCatalog,
   injectBadRecord,
+  runBenchmark,
   runOlapQuery,
   triggerEtlRun,
   updateDemoCustomer,
@@ -285,5 +289,154 @@ describe("api client", () => {
     expect(olap.source_layer).toBe("mart");
     expect(String(mockFetch.mock.calls[1][0])).toContain("/api/v1/olap/query");
     expect(mockFetch.mock.calls[1][1]?.method).toBe("POST");
+  });
+
+  test("getEmployeeTree builds calendar_year query string and returns nodes", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          nodes: [
+            {
+              employee_key: 1,
+              employee_id: 1,
+              employee_code: "EMP-001",
+              full_name: "Nguyễn Minh Anh",
+              role_title: "CEO",
+              manager_key: null,
+              depth: 0,
+              team_size: 8,
+              personal_net_sales_vnd: 0,
+              team_net_sales_vnd: 500000000,
+              territory_count: 0,
+            },
+          ],
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const res = await getEmployeeTree({ calendar_year: 2025 });
+    expect(res.nodes).toHaveLength(1);
+    expect(res.nodes[0].role_title).toBe("CEO");
+    expect(String(mockFetch.mock.calls[0][0])).toContain(
+      "/api/v1/olap/employee-tree?calendar_year=2025"
+    );
+  });
+
+  test("getMdxReference fetches 10-query Chapter 4 MDX catalog", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          queries: [
+            {
+              id: "mdx-01",
+              title: "Basic Crossjoin",
+              chapter_ref: "Ch. 4",
+              concept: "CROSSJOIN",
+              description: "Basic slice",
+              mdx: "SELECT ... FROM [TechRetailSales]",
+            },
+          ],
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const res = await getMdxReference();
+    expect(res.queries).toHaveLength(1);
+    expect(String(mockFetch.mock.calls[0][0])).toContain("/api/v1/olap/mdx-reference");
+  });
+
+  test("runOlapQuery surfaces 422 validation errors as ApiError", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({ detail: "Filter 'region_name' must contain at least one value" }),
+          { status: 422 }
+        )
+      )
+    );
+
+    await expect(
+      runOlapQuery({
+        cube: "sales",
+        rows: ["category_name"],
+        columns: [],
+        measures: ["net_sales_vnd"],
+        filters: { region_name: [] },
+      })
+    ).rejects.toSatisfy(
+      (err: unknown) =>
+        err instanceof ApiError &&
+        err.status === 422 &&
+        err.detail.includes("region_name")
+    );
+  });
+
+  test("runBenchmark posts scenario_code and returns BenchmarkRunResponse", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          benchmark_id: 9,
+          scenario_code: "BM_SLICE_CHANNEL_CITY",
+          query_label: "Q1 2025 WEB Slice",
+          description: "Partition pruning",
+          chapter_ref: "Ch. 5",
+          target_mv: "mart.mv_sales_monthly_category_region",
+          dw_sql: "SELECT 1",
+          mv_sql: "SELECT 1",
+          unoptimized_ms: 110.2,
+          indexed_partitioned_ms: 15.4,
+          mv_ms: 1.2,
+          speedup_factor: 91.83,
+          partition_speedup_factor: 7.16,
+          scanned_partitions: ["fact_sales_2025"],
+          pruning_proof: {
+            all_partitions: ["fact_sales_2025"],
+            unoptimized_scanned_partitions: ["fact_sales_2025"],
+            optimized_scanned_partitions: ["fact_sales_2025"],
+            pruned_partitions: [],
+            pruning_verified: true,
+            optimized_scan_types: ["Bitmap Heap Scan"],
+            optimized_indexes_used: ["idx_fact_sales_channel"],
+            buffers: {},
+            summary: "ok",
+          },
+          explain_unoptimized: {},
+          explain_optimized: {},
+          explain_mv: {},
+          created_at: "2026-12-10T08:00:00Z",
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const run = await runBenchmark({ scenario_code: "BM_SLICE_CHANNEL_CITY" });
+    expect(run.benchmark_id).toBe(9);
+    expect(run.scanned_partitions).toEqual(["fact_sales_2025"]);
+    expect(String(mockFetch.mock.calls[0][0])).toContain("/api/v1/benchmark/run");
+    expect(mockFetch.mock.calls[0][1]?.method).toBe("POST");
+  });
+
+  test("getBenchmarkHistory passes ?limit=20 and returns scenarios and runs", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          scenarios: [{ scenario_code: "BM_SLICE_CHANNEL_CITY", query_label: "Q1", description: "", chapter_ref: "Ch. 5", target_mv: "mart.mv_sales_monthly_category_region" }],
+          runs: [],
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const history = await getBenchmarkHistory(20);
+    expect(history.scenarios).toHaveLength(1);
+    expect(history.runs).toEqual([]);
+    expect(String(mockFetch.mock.calls[0][0])).toContain("/api/v1/benchmark/history?limit=20");
   });
 });
