@@ -2,9 +2,14 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   ApiError,
   createShopOrder,
+  getEtlRuns,
   getHealth,
+  getScdHistory,
+  getSchemaMetadata,
   getShopCatalog,
   injectBadRecord,
+  runOlapQuery,
+  triggerEtlRun,
   updateDemoCustomer,
 } from "../api";
 
@@ -149,6 +154,136 @@ describe("api client", () => {
 
     const injected = await injectBadRecord();
     expect(injected.bad_city_name).toBe("Atlantis City");
+    expect(mockFetch.mock.calls[1][1]?.method).toBe("POST");
+  });
+
+  test("triggerEtlRun posts /api/v1/etl/run and surfaces 409 lock conflict as ApiError", async () => {
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            run_id: 7,
+            run_mode: "INCREMENTAL",
+            trigger_source: "UI",
+            status: "SUCCESS",
+            started_at: "2026-12-10T01:00:00Z",
+            finished_at: "2026-12-10T01:00:02Z",
+            duration_ms: 2100,
+            rows_extracted: 12,
+            rows_loaded: 10,
+            rows_scd2_versioned: 1,
+            rows_rejected: 0,
+            error_summary: null,
+            steps: [],
+            errors: [],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: "An ETL run is already in progress" }), {
+          status: 409,
+        })
+      );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const res = await triggerEtlRun({ mode: "INCREMENTAL", trigger_source: "UI" });
+    expect(res.run_id).toBe(7);
+    expect(res.status).toBe("SUCCESS");
+    expect(String(mockFetch.mock.calls[0][0])).toContain("/api/v1/etl/run");
+    expect(mockFetch.mock.calls[0][1]?.method).toBe("POST");
+
+    await expect(
+      triggerEtlRun({ mode: "FULL", trigger_source: "UI" })
+    ).rejects.toMatchObject({
+      status: 409,
+      detail: "An ETL run is already in progress",
+    });
+  });
+
+  test("getEtlRuns builds ?limit=10&run_id=5 query string and parses EtlRunsResponse", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          runs: [],
+          selected_run_id: 5,
+          latest_steps: [],
+          errors: [],
+          watermarks: [],
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const res = await getEtlRuns({ limit: 10, run_id: 5 });
+    expect(res.selected_run_id).toBe(5);
+    const calledUrl = String(mockFetch.mock.calls[0][0]);
+    expect(calledUrl).toContain("/api/v1/etl/runs?");
+    expect(calledUrl).toContain("limit=10");
+    expect(calledUrl).toContain("run_id=5");
+  });
+
+  test("getScdHistory requests /api/v1/etl/scd-history and throws ApiError(404) when absent", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ detail: "customer id=999 not found in DW" }), {
+        status: 404,
+      })
+    );
+    vi.stubGlobal("fetch", mockFetch);
+
+    await expect(getScdHistory("customer", 999)).rejects.toMatchObject({
+      status: 404,
+      detail: "customer id=999 not found in DW",
+    });
+    const calledUrl = String(mockFetch.mock.calls[0][0]);
+    expect(calledUrl).toContain("/api/v1/etl/scd-history?");
+    expect(calledUrl).toContain("entity=customer");
+    expect(calledUrl).toContain("id=999");
+  });
+
+  test("getSchemaMetadata and runOlapQuery call expected endpoints and return typed payloads", async () => {
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            tables: [],
+            bus_matrix: [],
+            measures: [],
+            hierarchies: [],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            columns: ["net_sales_vnd"],
+            rows: [{ net_sales_vnd: 1000000 }],
+            executed_sql: "SELECT 1",
+            equivalent_mdx: "SELECT {[Measures].[Net Sales]} ON COLUMNS",
+            execution_ms: 5.2,
+            source_layer: "mart",
+          }),
+          { status: 200 }
+        )
+      );
+    vi.stubGlobal("fetch", mockFetch);
+
+    const schema = await getSchemaMetadata();
+    expect(schema.tables).toEqual([]);
+    expect(String(mockFetch.mock.calls[0][0])).toContain("/api/v1/schema/metadata");
+
+    const olap = await runOlapQuery({
+      cube: "sales",
+      rows: [],
+      columns: [],
+      measures: ["net_sales_vnd"],
+    });
+    expect(olap.source_layer).toBe("mart");
+    expect(String(mockFetch.mock.calls[1][0])).toContain("/api/v1/olap/query");
     expect(mockFetch.mock.calls[1][1]?.method).toBe("POST");
   });
 });
