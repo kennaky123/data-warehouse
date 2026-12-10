@@ -27,6 +27,8 @@ import {
 import { formatCurrency, formatNumber, formatTimestamp } from "@/lib/format";
 import {
   computeScdVersionDiffRows,
+  filterEtlErrorsByScope,
+  getRunErrorSummaryNotice,
   isOpenEndedTimestamp,
 } from "@/lib/studio";
 import type {
@@ -124,9 +126,15 @@ export default function StudioEtlPage() {
 
         if (effectiveScope === "all" && mainRes.selected_run_id !== null) {
           const allRes = await getEtlRuns({ limit: 20 });
-          setErrors(allRes.errors);
+          setErrors(filterEtlErrorsByScope(allRes.errors, mainRes.selected_run_id, "all"));
         } else {
-          setErrors(mainRes.errors);
+          setErrors(
+            filterEtlErrorsByScope(
+              mainRes.errors,
+              mainRes.selected_run_id,
+              effectiveScope
+            )
+          );
         }
       } catch (err) {
         const msg =
@@ -178,6 +186,11 @@ export default function StudioEtlPage() {
   const selectedRun = useMemo(
     () => runs.find((r) => r.run_id === selectedRunId) ?? runs[0] ?? null,
     [runs, selectedRunId]
+  );
+
+  const selectedRunErrorNotice = useMemo(
+    () => getRunErrorSummaryNotice(selectedRun),
+    [selectedRun]
   );
 
   const scdDiff = useMemo(
@@ -383,6 +396,29 @@ export default function StudioEtlPage() {
             <code className="font-mono">meta.etl_runs</code>. Pipeline bên dưới
             hiển thị sẵn 4 lane BPMN ở trạng thái{" "}
             <span className="font-semibold">IDLE</span>.
+          </div>
+        )}
+
+        {selectedRunErrorNotice && (
+          <div
+            role="status"
+            className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium ${
+              selectedRunErrorNotice.severity === "error"
+                ? "border-rose-200 bg-rose-50 text-rose-900"
+                : "border-amber-200 bg-amber-50 text-amber-900"
+            }`}
+          >
+            {selectedRunErrorNotice.severity === "error" ? (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            ) : (
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            )}
+            <div>
+              <span className="font-semibold">
+                Run #{selectedRun?.run_id} Summary:{" "}
+              </span>
+              <span>{selectedRunErrorNotice.message}</span>
+            </div>
           </div>
         )}
 

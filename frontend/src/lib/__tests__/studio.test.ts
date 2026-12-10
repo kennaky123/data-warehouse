@@ -3,7 +3,9 @@ import {
   computeScdVersionDiffRows,
   extractConstellationLinks,
   extractOverviewKpis,
+  filterEtlErrorsByScope,
   getConformedDimensionNames,
+  getRunErrorSummaryNotice,
   groupSchemaTablesByRole,
   groupStepsByBpmnLane,
   isOpenEndedTimestamp,
@@ -11,6 +13,8 @@ import {
 } from "../studio";
 import type {
   BusMatrixRow,
+  EtlErrorLogItem,
+  EtlRunSummary,
   EtlStepLogItem,
   ScdVersionItem,
   SchemaTableInfo,
@@ -206,5 +210,75 @@ describe("studio helpers", () => {
     expect(grouped.DIMENSION).toHaveLength(1);
     expect(grouped.BRIDGE).toHaveLength(1);
     expect(grouped.MART_MV).toHaveLength(1);
+  });
+
+  test("filterEtlErrorsByScope scopes initial errors strictly to selectedRunId under selected mode", () => {
+    const errors: EtlErrorLogItem[] = [
+      {
+        error_id: 11,
+        run_id: 508,
+        source_name: "stg_customers",
+        natural_key: "CUST-99",
+        error_code: "GEO_NOT_FOUND",
+        error_message: "Unknown city",
+        raw_payload: {},
+        created_at: "2026-12-10T02:00:00Z",
+      },
+      {
+        error_id: 10,
+        run_id: 505,
+        source_name: "stg_customers",
+        natural_key: "CUST-88",
+        error_code: "GEO_NOT_FOUND",
+        error_message: "Old error",
+        raw_payload: {},
+        created_at: "2026-12-10T01:00:00Z",
+      },
+    ];
+
+    expect(filterEtlErrorsByScope(errors, 509, "selected")).toEqual([]);
+    expect(filterEtlErrorsByScope(errors, 508, "selected")).toHaveLength(1);
+    expect(filterEtlErrorsByScope(errors, 509, "all")).toHaveLength(2);
+    expect(filterEtlErrorsByScope(errors, null, "selected")).toEqual([]);
+  });
+
+  test("getRunErrorSummaryNotice surfaces non-empty error_summary for FAILED and PARTIAL_ERROR runs", () => {
+    const failedRun: EtlRunSummary = {
+      run_id: 507,
+      run_mode: "INCREMENTAL",
+      trigger_source: "UI",
+      status: "FAILED",
+      started_at: "2026-12-10T01:00:00Z",
+      finished_at: "2026-12-10T01:00:02Z",
+      duration_ms: 2000,
+      rows_extracted: 10,
+      rows_loaded: 10,
+      rows_scd2_versioned: 0,
+      rows_rejected: 0,
+      error_summary: "Simulated Step 09 MV refresh failure",
+    };
+
+    expect(getRunErrorSummaryNotice(failedRun)).toEqual({
+      severity: "error",
+      message: "Simulated Step 09 MV refresh failure",
+    });
+    expect(
+      getRunErrorSummaryNotice({
+        ...failedRun,
+        status: "PARTIAL_ERROR",
+        rows_rejected: 1,
+        error_summary: "1 record(s) quarantined in meta.etl_error_log",
+      })
+    ).toEqual({
+      severity: "warning",
+      message: "1 record(s) quarantined in meta.etl_error_log",
+    });
+    expect(
+      getRunErrorSummaryNotice({
+        ...failedRun,
+        status: "SUCCESS",
+        error_summary: null,
+      })
+    ).toBeNull();
   });
 });

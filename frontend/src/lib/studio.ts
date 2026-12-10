@@ -1,5 +1,7 @@
 import type {
   BusMatrixRow,
+  EtlErrorLogItem,
+  EtlRunSummary,
   EtlStepLogItem,
   HealthResponse,
   OlapQueryResponse,
@@ -331,4 +333,35 @@ export function groupSchemaTablesByRole(
     grouped[table.role].push(table);
   }
   return grouped;
+}
+
+export function filterEtlErrorsByScope(
+  errors: EtlErrorLogItem[],
+  selectedRunId: number | null,
+  scope: "selected" | "all"
+): EtlErrorLogItem[] {
+  if (scope === "all") {
+    return errors;
+  }
+  if (selectedRunId === null) {
+    return [];
+  }
+  return errors.filter((err) => err.run_id === selectedRunId);
+}
+
+export interface RunErrorSummaryNotice {
+  severity: "error" | "warning";
+  message: string;
+}
+
+export function getRunErrorSummaryNotice(
+  run: EtlRunSummary | null | undefined
+): RunErrorSummaryNotice | null {
+  if (!run || !run.error_summary || !run.error_summary.trim()) {
+    return null;
+  }
+  return {
+    severity: run.status === "FAILED" ? "error" : "warning",
+    message: run.error_summary.trim(),
+  };
 }
