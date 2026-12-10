@@ -19,6 +19,7 @@ import {
   updateDemoCustomer,
   updateDemoProduct,
 } from "@/lib/api";
+import { DEMO_CITIES, LOYALTY_TIERS } from "@/lib/demo";
 import { formatCurrency, formatNumber, formatTimestamp } from "@/lib/format";
 import type {
   DemoStatusResponse,
@@ -27,21 +28,6 @@ import type {
 } from "@/lib/types";
 
 type BusyCard = "scd1" | "scd2_customer" | "scd2_product" | "bad_record" | null;
-
-const DEMO_CITIES = [
-  "Hà Nội",
-  "Đà Nẵng",
-  "TP. Hồ Chí Minh",
-  "Hải Phòng",
-  "Cần Thơ",
-];
-
-const LOYALTY_TIERS: LoyaltyTier[] = [
-  "STANDARD",
-  "SILVER",
-  "GOLD",
-  "PLATINUM",
-];
 
 function SyncPill({ inSync, versions }: { inSync: boolean; versions: number }) {
   return (

@@ -49,7 +49,8 @@ export function formatNumber(value: number, maximumFractionDigits = 0): string {
 
 export function formatPercent(ratio: number, isAlreadyPercent = false): string {
   const safe = Number.isFinite(ratio) ? ratio : 0;
-  const pct = isAlreadyPercent ? safe : safe * 100;
+  const rawPct = isAlreadyPercent ? safe : safe * 100;
+  const pct = Math.round(rawPct * 100) / 100;
   return `${pct.toFixed(pct % 1 === 0 ? 0 : 1)}%`;
 }
 

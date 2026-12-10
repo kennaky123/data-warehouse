@@ -33,6 +33,7 @@ export default function HomePage() {
     removeItem,
     clearCart,
     setSelectedCustomerId,
+    syncCatalogProducts,
   } = useCart();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("");
@@ -60,6 +61,7 @@ export default function HomePage() {
         });
         if (signal?.cancelled) return;
         setCatalog(res);
+        syncCatalogProducts(res.products);
       } catch (err) {
         if (signal?.cancelled) return;
         if (err instanceof ApiError) {
@@ -75,7 +77,7 @@ export default function HomePage() {
         }
       }
     },
-    []
+    [syncCatalogProducts]
   );
 
   useEffect(() => {

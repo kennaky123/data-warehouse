@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { ApiError, createShopOrder, getShopCatalog } from "@/lib/api";
-import { computeCheckoutPreview } from "@/lib/cart";
+import { computeCheckoutPreview, selectPromotionsInOrder } from "@/lib/cart";
 import { formatCurrency, formatPercent, formatTimestamp } from "@/lib/format";
 import type {
   ChannelCode,
@@ -46,6 +46,7 @@ export default function CheckoutPage() {
     removeItem,
     clearCart,
     setSelectedCustomerId,
+    syncCatalogProducts,
   } = useCart();
 
   const [catalog, setCatalog] = useState<ShopCatalogResponse | null>(null);
@@ -73,6 +74,7 @@ export default function CheckoutPage() {
       .then((res) => {
         if (!active) return;
         setCatalog(res);
+        syncCatalogProducts(res.products);
         setEmployeeId((prev) => prev ?? res.employees[0]?.id ?? null);
       })
       .catch((err) => {
@@ -90,7 +92,7 @@ export default function CheckoutPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [syncCatalogProducts]);
 
   useEffect(() => {
     if (!catalog || catalog.customers.length === 0) return;
@@ -120,8 +122,7 @@ export default function CheckoutPage() {
 
   const selectedPromotions = useMemo(() => {
     if (!catalog) return [];
-    const selectedSet = new Set(selectedPromoIds);
-    return catalog.promotions.filter((p) => selectedSet.has(p.id));
+    return selectPromotionsInOrder(catalog.promotions, selectedPromoIds);
   }, [catalog, selectedPromoIds]);
 
   const preview = useMemo(

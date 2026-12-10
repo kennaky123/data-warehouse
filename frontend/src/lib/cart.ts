@@ -152,6 +152,7 @@ export function parseStoredCart(raw: string | null): CartItem[] {
   }
 
   const valid: CartItem[] = [];
+  const seenIds = new Set<number>();
   for (const entry of parsed) {
     if (!entry || typeof entry !== "object") {
       continue;
@@ -165,6 +166,7 @@ export function parseStoredCart(raw: string | null): CartItem[] {
     if (
       !Number.isInteger(productId) ||
       productId < 1 ||
+      seenIds.has(productId) ||
       typeof row.sku !== "string" ||
       typeof row.name !== "string" ||
       typeof row.brand !== "string" ||
@@ -178,6 +180,7 @@ export function parseStoredCart(raw: string | null): CartItem[] {
       continue;
     }
 
+    seenIds.add(productId);
     valid.push({
       product_id: productId,
       sku: row.sku,
@@ -189,6 +192,79 @@ export function parseStoredCart(raw: string | null): CartItem[] {
     });
   }
   return valid;
+}
+
+export function selectPromotionsInOrder(
+  promotions: ShopPromotionItem[],
+  promoIds: number[]
+): ShopPromotionItem[] {
+  const byId = new Map<number, ShopPromotionItem>();
+  for (const promo of promotions) {
+    byId.set(promo.id, promo);
+  }
+  const seen = new Set<number>();
+  const ordered: ShopPromotionItem[] = [];
+  for (const id of promoIds) {
+    if (seen.has(id)) continue;
+    const promo = byId.get(id);
+    if (promo) {
+      seen.add(id);
+      ordered.push(promo);
+    }
+  }
+  return ordered;
+}
+
+export function syncCatalogProducts(
+  items: CartItem[],
+  products: ShopProductItem[]
+): CartItem[] {
+  if (items.length === 0 || products.length === 0) {
+    return items;
+  }
+  const byId = new Map<number, ShopProductItem>();
+  for (const product of products) {
+    byId.set(product.id, product);
+  }
+
+  let changed = false;
+  const next: CartItem[] = [];
+
+  for (const item of items) {
+    const live = byId.get(item.product_id);
+    if (!live) {
+      next.push(item);
+      continue;
+    }
+    if (live.is_discontinued || live.stock_on_hand <= 0) {
+      changed = true;
+      continue;
+    }
+    const clampedQty = Math.min(item.quantity, live.stock_on_hand);
+    if (
+      item.sku !== live.sku ||
+      item.name !== live.name ||
+      item.brand !== live.brand ||
+      item.list_price_vnd !== live.list_price_vnd ||
+      item.stock_on_hand !== live.stock_on_hand ||
+      item.quantity !== clampedQty
+    ) {
+      changed = true;
+      next.push({
+        product_id: item.product_id,
+        sku: live.sku,
+        name: live.name,
+        brand: live.brand,
+        list_price_vnd: live.list_price_vnd,
+        stock_on_hand: live.stock_on_hand,
+        quantity: clampedQty,
+      });
+    } else {
+      next.push(item);
+    }
+  }
+
+  return changed ? next : items;
 }
 
 export function computeAllocationWeights(
@@ -217,10 +293,14 @@ export function computeCheckoutPreview(
   channel: ChannelCode
 ): CheckoutPreview {
   const approxFxRate = APPROX_FX_FALLBACK[currency];
-  const rawDiscountRate = selectedPromotions.reduce(
-    (sum, promo) => sum + (Number.isFinite(promo.discount_pct) ? promo.discount_pct : 0),
-    0
-  );
+  const rawDiscountRate =
+    Math.round(
+      selectedPromotions.reduce(
+        (sum, promo) =>
+          sum + (Number.isFinite(promo.discount_pct) ? promo.discount_pct : 0),
+        0
+      ) * 10000
+    ) / 10000;
   const isDiscountCapped = rawDiscountRate > MAX_DISCOUNT_RATE;
   const discountRate = Math.min(MAX_DISCOUNT_RATE, rawDiscountRate);
 

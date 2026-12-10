@@ -65,7 +65,10 @@ describe("api client", () => {
         )
       )
     );
-    await expect(getShopCatalog()).rejects.toBeInstanceOf(ApiError);
+    await expect(getShopCatalog()).rejects.toMatchObject({
+      status: 422,
+      detail: "body.items: List should have at least 1 item",
+    });
   });
 
   test("getHealth parses 503 degraded payload instead of throwing", async () => {

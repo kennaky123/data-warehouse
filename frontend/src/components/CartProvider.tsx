@@ -15,6 +15,7 @@ import {
   CUSTOMER_STORAGE_KEY,
   parseStoredCart,
   removeFromCart,
+  syncCatalogProducts as syncCartWithCatalog,
   updateCartQuantity,
   type CartItem,
 } from "@/lib/cart";
@@ -31,6 +32,7 @@ export interface CartContextValue {
   removeItem: (productId: number) => void;
   clearCart: () => void;
   setSelectedCustomerId: (customerId: number | null) => void;
+  syncCatalogProducts: (products: ShopProductItem[]) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -106,6 +108,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   }, []);
 
+  const syncCatalogProducts = useCallback((products: ShopProductItem[]) => {
+    setItems((prev) => syncCartWithCatalog(prev, products));
+  }, []);
+
   const setSelectedCustomerId = useCallback((customerId: number | null) => {
     if (customerId === null) {
       setSelectedCustomerIdState(null);
@@ -142,6 +148,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       clearCart,
       setSelectedCustomerId,
+      syncCatalogProducts,
     }),
     [
       items,
@@ -154,6 +161,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       clearCart,
       setSelectedCustomerId,
+      syncCatalogProducts,
     ]
   );
 
