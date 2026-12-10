@@ -306,3 +306,274 @@ class InjectBadRecordResponse(BaseModel):
     email: str
     bad_city_name: str
     bad_province_name: str
+
+
+class EtlRunRequest(BaseModel):
+    """Trigger payload for executing the 9-step BPMN ETL pipeline."""
+
+    mode: Literal["FULL", "INCREMENTAL"] = "INCREMENTAL"
+    trigger_source: Literal["UI", "CLI", "SCHEDULE"] = "UI"
+
+
+class EtlStepLogItem(BaseModel):
+    """Single BPMN step execution record from meta.etl_step_logs."""
+
+    step_log_id: int
+    run_id: int
+    step_name: str
+    bpmn_lane: str
+    task_type: str
+    status: str
+    started_at: datetime
+    finished_at: datetime | None = None
+    duration_ms: int | None = None
+    input_rows: int
+    output_rows: int
+    rejected_rows: int
+    detail_json: dict[str, Any] = Field(default_factory=dict)
+
+
+class EtlErrorLogItem(BaseModel):
+    """Quarantined bad-record entry from meta.etl_error_log."""
+
+    error_id: int
+    run_id: int
+    source_name: str
+    natural_key: str
+    error_code: str
+    error_message: str
+    raw_payload: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class EtlWatermarkItem(BaseModel):
+    """Incremental extraction watermark tracked per OLTP source."""
+
+    source_name: str
+    last_extracted_at: datetime
+    last_run_id: int | None = None
+
+
+class EtlRunSummary(BaseModel):
+    """Batch-level execution summary from meta.etl_runs."""
+
+    run_id: int
+    run_mode: str
+    trigger_source: str
+    status: str
+    started_at: datetime
+    finished_at: datetime | None = None
+    duration_ms: int | None = None
+    rows_extracted: int
+    rows_loaded: int
+    rows_scd2_versioned: int
+    rows_rejected: int
+    error_summary: str | None = None
+
+
+class EtlRunDetailResponse(EtlRunSummary):
+    """Detailed ETL run response including ordered BPMN steps and quarantined errors."""
+
+    steps: list[EtlStepLogItem] = Field(default_factory=list)
+    errors: list[EtlErrorLogItem] = Field(default_factory=list)
+
+
+class EtlRunsResponse(BaseModel):
+    """ETL Studio overview payload containing run history, steps, errors, and watermarks."""
+
+    runs: list[EtlRunSummary]
+    selected_run_id: int | None = None
+    latest_steps: list[EtlStepLogItem]
+    errors: list[EtlErrorLogItem]
+    watermarks: list[EtlWatermarkItem]
+
+
+class ScdVersionItem(BaseModel):
+    """Single Slowly Changing Dimension version row with diff against previous version."""
+
+    surrogate_key: int
+    natural_id: int
+    natural_code: str
+    version_num: int
+    is_current: bool
+    effective_from: datetime
+    effective_to: datetime
+    row_hash: str
+    attributes: dict[str, Any]
+    changed_from_prev: list[str] = Field(default_factory=list)
+
+
+class ScdHistoryResponse(BaseModel):
+    """Full SCD Type 1/2 version timeline for a DW customer or product."""
+
+    entity: Literal["customer", "product"]
+    natural_id: int
+    natural_code: str
+    display_name: str
+    version_count: int
+    current_version: int | None = None
+    versions: list[ScdVersionItem]
+
+
+class EmployeeTreeResponse(BaseModel):
+    """Recursive employee hierarchy roll-up response."""
+
+    nodes: list[EmployeeTreeNode]
+
+
+class MdxReferenceItem(BaseModel):
+    """Single Chapter 4 MDX reference query entry."""
+
+    id: str
+    title: str
+    chapter_ref: str
+    concept: str
+    description: str
+    mdx: str
+
+
+class MdxReferenceResponse(BaseModel):
+    """Collection of the 10 Chapter 4 MDX reference queries."""
+
+    queries: list[MdxReferenceItem]
+
+
+class SchemaColumnInfo(BaseModel):
+    """Live PostgreSQL column metadata including PK and FK references."""
+
+    column_name: str
+    data_type: str
+    is_nullable: bool
+    is_pk: bool
+    is_fk: bool
+    references: str | None = None
+
+
+class SchemaPartitionInfo(BaseModel):
+    """Child partition range bound and live row count."""
+
+    partition_name: str
+    bound_expr: str
+    row_count: int
+
+
+class SchemaTableInfo(BaseModel):
+    """Live DW table or Materialized View structural and count metadata."""
+
+    schema_name: str
+    table_name: str
+    table_type: Literal["TABLE", "PARTITIONED_TABLE", "MATERIALIZED_VIEW"]
+    role: Literal["FACT", "DIMENSION", "BRIDGE", "MART_MV"]
+    description: str
+    row_count: int
+    columns: list[SchemaColumnInfo]
+    partitions: list[SchemaPartitionInfo] = Field(default_factory=list)
+
+
+class BusMatrixRow(BaseModel):
+    """Enterprise Bus Matrix row mapping a fact table to conformed dimensions."""
+
+    fact_table: str
+    grain: str
+    dimensions: dict[str, str]
+
+
+class SchemaMeasureInfo(BaseModel):
+    """Measure dictionary item synchronized with the OLAP measure whitelist."""
+
+    key: str
+    label: str
+    fact_table: str
+    additivity: Literal["ADDITIVE", "SEMI_ADDITIVE", "NON_ADDITIVE"]
+    formula: str
+    notes: str
+
+
+class SchemaHierarchyInfo(BaseModel):
+    """Conceptual hierarchy coverage entry from BRD Chapter 2."""
+
+    hierarchy_type: str
+    dimension: str
+    levels: str
+    chapter_ref: str
+    description: str
+
+
+class SchemaMetadataResponse(BaseModel):
+    """Complete live DW schema metadata, Bus Matrix, measure dictionary, and hierarchies."""
+
+    tables: list[SchemaTableInfo]
+    bus_matrix: list[BusMatrixRow]
+    measures: list[SchemaMeasureInfo]
+    hierarchies: list[SchemaHierarchyInfo]
+
+
+class BenchmarkRunRequest(BaseModel):
+    """Request payload for running a whitelisted 3-tier physical benchmark scenario."""
+
+    scenario_code: Literal["BM_CAT_REG_MONTH", "BM_CUST_SEG_QTR", "BM_SLICE_CHANNEL_CITY"]
+
+
+class BenchmarkScenarioSummary(BaseModel):
+    """Descriptor for an available physical optimization benchmark scenario."""
+
+    scenario_code: str
+    query_label: str
+    description: str
+    chapter_ref: str
+    target_mv: str
+
+
+class BenchmarkBufferStats(BaseModel):
+    """Root-node PostgreSQL EXPLAIN buffer counters for a benchmark tier."""
+
+    shared_hit: int
+    shared_read: int
+    total_blocks: int
+    temp_read: int
+    temp_written: int
+
+
+class BenchmarkPruningProof(BaseModel):
+    """Partition pruning, scan-type, index, and buffer evidence across 3 benchmark tiers."""
+
+    all_partitions: list[str]
+    unoptimized_scanned_partitions: list[str]
+    optimized_scanned_partitions: list[str]
+    pruned_partitions: list[str]
+    pruning_verified: bool
+    optimized_scan_types: list[str]
+    optimized_indexes_used: list[str]
+    buffers: dict[str, BenchmarkBufferStats]
+    summary: str
+
+
+class BenchmarkRunResponse(BaseModel):
+    """Persisted 3-tier benchmark result with timings, speedup, pruning proof, and EXPLAIN JSON."""
+
+    benchmark_id: int
+    scenario_code: str
+    query_label: str
+    description: str
+    chapter_ref: str
+    target_mv: str
+    dw_sql: str
+    mv_sql: str
+    unoptimized_ms: float
+    indexed_partitioned_ms: float
+    mv_ms: float
+    speedup_factor: float
+    partition_speedup_factor: float
+    scanned_partitions: list[str]
+    pruning_proof: BenchmarkPruningProof
+    explain_unoptimized: dict[str, Any]
+    explain_optimized: dict[str, Any]
+    explain_mv: dict[str, Any]
+    created_at: datetime
+
+
+class BenchmarkHistoryResponse(BaseModel):
+    """Benchmark Lab payload listing available scenarios and persisted runs."""
+
+    scenarios: list[BenchmarkScenarioSummary]
+    runs: list[BenchmarkRunResponse]

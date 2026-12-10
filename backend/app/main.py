@@ -7,7 +7,13 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
 from app.db import close_pools, get_dw_pool, get_oltp_pool, init_pools
-from app.routers import demo_router, shop_router
+from app.routers import (
+    benchmark_router,
+    demo_router,
+    etl_router,
+    olap_router,
+    shop_router,
+)
 from app.schemas import HealthResponse
 
 
@@ -74,6 +80,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     application.include_router(shop_router)
     application.include_router(demo_router)
+    application.include_router(etl_router)
+    application.include_router(olap_router)
+    application.include_router(benchmark_router)
 
     return application
 

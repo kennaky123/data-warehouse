@@ -578,3 +578,313 @@ def test_demo_concurrent_1click_product_updates_do_not_lose_increments(client, o
         assert Decimal(row[1]) == initial_cost + Decimal("2000000.00")
     finally:
         _restore_product(1, prod_snap)
+
+
+def _dw_autocommit_conn() -> psycopg.Connection:
+    """Open an isolated autocommit DW connection for Ruling 4 cleanup teardowns."""
+    dsn = os.getenv(
+        "DW_DSN",
+        "postgresql://techretail:techretail_pass@localhost:5432/techretail_dw",
+    )
+    return psycopg.connect(dsn, autocommit=True, options="-c timezone=UTC")
+
+
+def _snapshot_watermarks() -> list[tuple[str, Any, int | None]]:
+    with _dw_autocommit_conn() as conn:
+        return conn.execute(
+            "SELECT source_name, last_extracted_at, last_run_id FROM meta.etl_watermarks ORDER BY source_name"
+        ).fetchall()
+
+
+def _cleanup_etl_run(run_id: int | None, watermarks_before: list[tuple[str, Any, int | None]]) -> None:
+    """Restore watermarks FIRST (FK-safe), then purge staged rows and the test meta.etl_runs row."""
+    if run_id is None:
+        return
+    with _dw_autocommit_conn() as conn:
+        if watermarks_before:
+            conn.execute("DELETE FROM meta.etl_watermarks")
+            for src, ts, prev_run_id in watermarks_before:
+                conn.execute(
+                    """
+                    INSERT INTO meta.etl_watermarks (source_name, last_extracted_at, last_run_id)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (src, ts, prev_run_id),
+                )
+        for stg_table in (
+            "stg_geo_regions",
+            "stg_exchange_rates",
+            "stg_customers",
+            "stg_products",
+            "stg_employees",
+            "stg_orders",
+            "stg_order_items",
+            "stg_order_promotions",
+            "stg_warehouse_stock",
+        ):
+            conn.execute(f"DELETE FROM stg.{stg_table} WHERE batch_run_id = %s", (run_id,))
+        conn.execute("DELETE FROM meta.etl_runs WHERE run_id = %s", (run_id,))
+
+
+def _cleanup_benchmark_run(benchmark_id: int | None) -> None:
+    if benchmark_id is None:
+        return
+    with _dw_autocommit_conn() as conn:
+        conn.execute("DELETE FROM meta.benchmark_runs WHERE benchmark_id = %s", (benchmark_id,))
+
+
+def test_etl_olap_schema_and_benchmark_endpoints(client):
+    watermarks_before = _snapshot_watermarks()
+    etl_run_id: int | None = None
+    benchmark_id: int | None = None
+    try:
+        etl_res = client.post("/api/v1/etl/run", json={"mode": "INCREMENTAL"})
+        assert etl_res.status_code == 200
+        etl_body = etl_res.json()
+        etl_run_id = etl_body["run_id"]
+        assert etl_body["status"] in ("SUCCESS", "PARTIAL_ERROR")
+        assert len(etl_body["steps"]) == 9
+
+        assert client.get("/api/v1/etl/runs").status_code == 200
+        assert client.get("/api/v1/etl/scd-history", params={"entity": "customer", "id": 1}).status_code == 200
+
+        bad_olap = client.post(
+            "/api/v1/olap/query",
+            json={
+                "cube": "sales",
+                "rows": ["invalid_col"],
+                "columns": [],
+                "measures": ["net_sales_vnd"],
+            },
+        )
+        assert bad_olap.status_code == 422
+
+        ok_olap = client.post(
+            "/api/v1/olap/query",
+            json={
+                "cube": "sales",
+                "rows": ["category_name"],
+                "columns": ["calendar_year"],
+                "measures": ["net_sales_vnd"],
+            },
+        )
+        assert ok_olap.status_code == 200
+        assert ok_olap.json()["source_layer"] == "mart"
+
+        assert len(client.get("/api/v1/olap/mdx-reference").json()["queries"]) == 10
+        assert client.get("/api/v1/olap/employee-tree").status_code == 200
+        assert len(client.get("/api/v1/schema/metadata").json()["tables"]) >= 12
+
+        bm = client.post("/api/v1/benchmark/run", json={"scenario_code": "BM_SLICE_CHANNEL_CITY"})
+        assert bm.status_code == 200
+        bm_body = bm.json()
+        benchmark_id = bm_body["benchmark_id"]
+        assert bm_body["speedup_factor"] >= 3.0
+        assert client.get("/api/v1/benchmark/history").status_code == 200
+    finally:
+        _cleanup_benchmark_run(benchmark_id)
+        _cleanup_etl_run(etl_run_id, watermarks_before)
+
+
+def test_etl_run_commits_and_rejects_concurrent_trigger(client):
+    from app.routers import etl as etl_router_mod
+
+    watermarks_before = _snapshot_watermarks()
+    run_id: int | None = None
+    try:
+        resp = client.post("/api/v1/etl/run", json={"mode": "INCREMENTAL", "trigger_source": "UI"})
+        assert resp.status_code == 200
+        body = resp.json()
+        run_id = body["run_id"]
+        assert body["run_mode"] == "INCREMENTAL"
+        assert body["trigger_source"] == "UI"
+        assert len(body["steps"]) == 9
+
+        runs_resp = client.get("/api/v1/etl/runs", params={"limit": 5, "run_id": run_id})
+        assert runs_resp.status_code == 200
+        runs_body = runs_resp.json()
+        assert any(r["run_id"] == run_id for r in runs_body["runs"])
+        assert len(runs_body["latest_steps"]) == 9
+        assert runs_body["selected_run_id"] == run_id
+
+        assert client.get("/api/v1/etl/runs", params={"run_id": 999999999}).status_code == 404
+
+        assert etl_router_mod._etl_run_lock.acquire(blocking=False)
+        try:
+            conflict = client.post("/api/v1/etl/run", json={"mode": "INCREMENTAL"})
+            assert conflict.status_code == 409
+        finally:
+            etl_router_mod._etl_run_lock.release()
+    finally:
+        _cleanup_etl_run(run_id, watermarks_before)
+
+
+def test_etl_scd_history_customer_product_diff_and_errors(client):
+    from app.routers.etl import _compute_changed_fields
+
+    cust_resp = client.get("/api/v1/etl/scd-history", params={"entity": "customer", "id": 1})
+    assert cust_resp.status_code == 200
+    cust_body = cust_resp.json()
+    assert cust_body["entity"] == "customer"
+    assert cust_body["natural_id"] == 1
+    assert cust_body["version_count"] >= 1
+    assert cust_body["current_version"] is not None
+    assert len(cust_body["versions"]) == cust_body["version_count"]
+    assert cust_body["versions"][0]["changed_from_prev"] == []
+
+    prod_resp = client.get("/api/v1/etl/scd-history", params={"entity": "product", "id": 1})
+    assert prod_resp.status_code == 200
+    prod_body = prod_resp.json()
+    assert prod_body["entity"] == "product"
+    assert prod_body["version_count"] >= 1
+    assert "list_price_vnd" in prod_body["versions"][0]["attributes"]
+
+    assert _compute_changed_fields(
+        {"city_name": "Hà Nội", "loyalty_tier": "SILVER", "phone": "0901"},
+        {"city_name": "Đà Nẵng", "loyalty_tier": "PLATINUM", "phone": "0901"},
+    ) == ["city_name", "loyalty_tier"]
+
+    assert client.get("/api/v1/etl/scd-history", params={"entity": "customer", "id": 999999}).status_code == 404
+    assert client.get("/api/v1/etl/scd-history", params={"entity": "product", "id": 999999}).status_code == 404
+    assert client.get("/api/v1/etl/scd-history", params={"entity": "order", "id": 1}).status_code == 422
+    assert client.get("/api/v1/etl/scd-history", params={"entity": "customer", "id": 0}).status_code == 422
+
+
+def test_olap_endpoints_validation_employee_tree_and_mdx_catalog(client):
+    # 1. Sales MV + Inventory + Drill-Across + Fiscal + Window + CUBE
+    r_sales = client.post(
+        "/api/v1/olap/query",
+        json={
+            "cube": "sales",
+            "rows": ["category_name", "region_name"],
+            "columns": ["calendar_year"],
+            "measures": ["net_sales_vnd", "gross_profit_vnd"],
+            "calendar_mode": "CALENDAR",
+            "olap_mode": "STANDARD",
+        },
+    )
+    assert r_sales.status_code == 200
+    b_sales = r_sales.json()
+    assert b_sales["source_layer"] == "mart"
+    assert "FROM [TechRetailSales]" in b_sales["equivalent_mdx"]
+
+    r_drill = client.post(
+        "/api/v1/olap/query",
+        json={
+            "cube": "drill_across",
+            "rows": ["calendar_year", "calendar_month", "category_name", "region_name"],
+            "columns": [],
+            "measures": ["net_sales_vnd", "ending_stock_qty", "stock_turnover_ratio"],
+            "limit": 20,
+        },
+    )
+    assert r_drill.status_code == 200
+    assert r_drill.json()["source_layer"] == "dw"
+
+    r_win = client.post(
+        "/api/v1/olap/query",
+        json={
+            "cube": "sales",
+            "rows": ["category_name", "calendar_year", "calendar_month"],
+            "columns": [],
+            "measures": ["net_sales_vnd"],
+            "calendar_mode": "FISCAL",
+            "olap_mode": "WINDOW",
+            "window_fn": "MOV_AVG_3M",
+            "limit": 30,
+        },
+    )
+    assert r_win.status_code == 200
+    assert "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW" in r_win.json()["executed_sql"]
+
+    # 2. Validation errors -> 422
+    assert (
+        client.post(
+            "/api/v1/olap/query",
+            json={
+                "cube": "sales",
+                "rows": ["category_name"],
+                "columns": [],
+                "measures": ["net_sales_vnd"],
+                "filters": {"region_name": []},
+            },
+        ).status_code
+        == 422
+    )
+
+    # 3. Employee recursive tree
+    tree_resp = client.get("/api/v1/olap/employee-tree", params={"calendar_year": 2025})
+    assert tree_resp.status_code == 200
+    nodes = tree_resp.json()["nodes"]
+    assert len(nodes) >= 12
+    assert nodes[0]["team_net_sales_vnd"] >= nodes[0]["personal_net_sales_vnd"]
+
+    sub_resp = client.get("/api/v1/olap/employee-tree", params={"manager_key": nodes[0]["employee_key"]})
+    assert sub_resp.status_code == 200 and len(sub_resp.json()["nodes"]) >= 1
+
+    assert client.get("/api/v1/olap/employee-tree", params={"calendar_year": 3000000000}).status_code == 422
+
+    # 4. 10-query Chapter 4 MDX catalog
+    mdx_resp = client.get("/api/v1/olap/mdx-reference")
+    assert mdx_resp.status_code == 200
+    queries = mdx_resp.json()["queries"]
+    assert len(queries) == 10
+    assert queries[0]["id"] == "MDX-01"
+    assert all(q["mdx"].strip() for q in queries)
+
+
+def test_schema_metadata_live_counts_partitions_bus_matrix_and_measures(client):
+    resp = client.get("/api/v1/schema/metadata")
+    assert resp.status_code == 200
+    body = resp.json()
+
+    tables_by_fq = {f"{t['schema_name']}.{t['table_name']}": t for t in body["tables"]}
+    assert len(tables_by_fq) == 18  # 15 dw tables + 3 mart materialized views
+    assert "dw.fact_sales" in tables_by_fq
+    assert "dw.fact_inventory_snapshot" in tables_by_fq
+    for mv in (
+        "mart.mv_sales_monthly_category_region",
+        "mart.mv_sales_customer_segment_quarter",
+        "mart.mv_inventory_monthly_summary",
+    ):
+        assert mv in tables_by_fq
+        assert tables_by_fq[mv]["table_type"] == "MATERIALIZED_VIEW"
+        assert len(tables_by_fq[mv]["columns"]) > 0
+        assert tables_by_fq[mv]["row_count"] > 0
+
+    fact_sales_meta = tables_by_fq["dw.fact_sales"]
+    assert fact_sales_meta["table_type"] == "PARTITIONED_TABLE"
+    assert fact_sales_meta["row_count"] >= 150000
+    assert len(fact_sales_meta["partitions"]) == 5
+    assert sum(p["row_count"] for p in fact_sales_meta["partitions"]) == fact_sales_meta["row_count"]
+    assert tables_by_fq["dw.fact_inventory_snapshot"]["row_count"] >= 30000
+
+    assert len(body["bus_matrix"]) == 2
+    assert len(body["measures"]) == 10
+    assert {m["additivity"] for m in body["measures"]} == {"ADDITIVE", "SEMI_ADDITIVE", "NON_ADDITIVE"}
+    assert len(body["hierarchies"]) >= 6
+
+
+def test_benchmark_run_persists_to_history_and_validates_inputs(client):
+    benchmark_id: int | None = None
+    try:
+        run_resp = client.post("/api/v1/benchmark/run", json={"scenario_code": "BM_CAT_REG_MONTH"})
+        assert run_resp.status_code == 200
+        bm = run_resp.json()
+        benchmark_id = bm["benchmark_id"]
+        assert bm["mv_ms"] < 30.0
+        assert bm["speedup_factor"] >= 3.0
+        assert bm["pruning_proof"]["pruning_verified"] is True
+        assert bm["scanned_partitions"] == ["fact_sales_2025"]
+
+        hist_resp = client.get("/api/v1/benchmark/history", params={"limit": 5})
+        assert hist_resp.status_code == 200
+        hist = hist_resp.json()
+        assert len(hist["scenarios"]) == 3
+        assert any(r["benchmark_id"] == benchmark_id for r in hist["runs"])
+
+        assert client.post("/api/v1/benchmark/run", json={"scenario_code": "BM_INVALID"}).status_code == 422
+        assert client.get("/api/v1/benchmark/history", params={"limit": 0}).status_code == 422
+        assert client.get("/api/v1/benchmark/history", params={"limit": 201}).status_code == 422
+    finally:
+        _cleanup_benchmark_run(benchmark_id)
