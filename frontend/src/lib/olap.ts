@@ -767,13 +767,41 @@ export function applyCustomerTypePreset(
   delete nextFilters.customer_type;
   const cleanedRows = prev.rows.filter((d) => !ALL_SUBTYPE_DIMS.has(d));
   const cleanedCols = prev.columns.filter((d) => !ALL_SUBTYPE_DIMS.has(d));
+  const axes = dedupAxes(
+    cleanedRows.length > 0 ? cleanedRows : ["category_name"],
+    cleanedCols
+  );
 
   return enforceModeInvariants({
     ...prev,
-    rows: cleanedRows.length > 0 ? cleanedRows : ["category_name"],
-    columns: cleanedCols,
+    rows: axes.rows,
+    columns: axes.columns,
     filters: nextFilters,
   });
+}
+
+export function clearAllOlapFilters(prev: OlapStudioState): OlapStudioState {
+  const hadSubtypeDims =
+    prev.rows.some((d) => ALL_SUBTYPE_DIMS.has(d)) ||
+    prev.columns.some((d) => ALL_SUBTYPE_DIMS.has(d));
+  if (hadSubtypeDims) {
+    return applyCustomerTypePreset({ ...prev, filters: {} }, "ALL");
+  }
+  return { ...prev, filters: {} };
+}
+
+export function formatFlatDimCellLabel(
+  rawVal: unknown,
+  bitmask: number,
+  allDimsNull: boolean
+): string {
+  if (rawVal === null || rawVal === undefined) {
+    if (bitmask <= 0) {
+      return "—";
+    }
+    return allDimsNull ? "Grand Total" : "All (Subtotal)";
+  }
+  return String(rawVal);
 }
 
 export function swapPivotAxes(prev: OlapStudioState): OlapStudioState {
@@ -855,17 +883,17 @@ export interface PivotMatrixResult {
   colKeys: string[];
   primaryMeasure: string;
   rows: Array<Record<string, unknown>>;
-  columnTotals: Record<string, number>;
-  grandTotal: number;
+  columnTotals: Record<string, number | null>;
+  grandTotal: number | null;
 }
 
-function toNumericValue(val: unknown): number {
+function toNullableFiniteNumber(val: unknown): number | null {
   if (typeof val === "number" && Number.isFinite(val)) return val;
   if (typeof val === "string" && val.trim() !== "") {
     const parsed = Number(val);
     if (Number.isFinite(parsed)) return parsed;
   }
-  return 0;
+  return null;
 }
 
 function isDetailRow(row: Record<string, unknown>): boolean {
@@ -891,11 +919,17 @@ export function buildPivotMatrix(
     };
   }
 
+  const additivity = MEASURE_MAP.get(primaryMeasure)?.additivity ?? "ADDITIVE";
+  const suppressAllTotals = additivity === "NON_ADDITIVE";
+  const suppressTimeRowTotals =
+    additivity === "SEMI_ADDITIVE" &&
+    colDims.some((d) => TIME_DIM_KEYS.has(d));
+
   const colKeySet = new Set<string>();
   const colKeys: string[] = [];
   const rowMap = new Map<string, Record<string, unknown>>();
-  const columnTotals: Record<string, number> = {};
-  let grandTotal = 0;
+  const columnTotals: Record<string, number | null> = {};
+  let grandTotal: number | null = null;
 
   for (const r of detailRows) {
     const colKey =
@@ -906,7 +940,7 @@ export function buildPivotMatrix(
     if (!colKeySet.has(colKey)) {
       colKeySet.add(colKey);
       colKeys.push(colKey);
-      columnTotals[colKey] = 0;
+      columnTotals[colKey] = null;
     }
 
     const rowKey =
@@ -920,15 +954,35 @@ export function buildPivotMatrix(
       for (const d of rowDims) {
         pivotRow[d] = r[d] ?? null;
       }
-      pivotRow.__row_total = 0;
+      pivotRow.__row_total = null;
       rowMap.set(rowKey, pivotRow);
     }
 
-    const val = toNumericValue(r[primaryMeasure]);
-    pivotRow[colKey] = toNumericValue(pivotRow[colKey]) + val;
-    pivotRow.__row_total = toNumericValue(pivotRow.__row_total) + val;
-    columnTotals[colKey] = (columnTotals[colKey] ?? 0) + val;
-    grandTotal += val;
+    const val = toNullableFiniteNumber(r[primaryMeasure]);
+    if (val === null) {
+      if (pivotRow[colKey] === undefined) {
+        pivotRow[colKey] = null;
+      }
+      continue;
+    }
+
+    const existingCell =
+      typeof pivotRow[colKey] === "number" ? (pivotRow[colKey] as number) : 0;
+    pivotRow[colKey] = existingCell + val;
+
+    if (!suppressAllTotals) {
+      const existingColTotal = columnTotals[colKey];
+      columnTotals[colKey] = (existingColTotal ?? 0) + val;
+
+      if (!suppressTimeRowTotals) {
+        const existingRowTotal =
+          typeof pivotRow.__row_total === "number"
+            ? (pivotRow.__row_total as number)
+            : 0;
+        pivotRow.__row_total = existingRowTotal + val;
+        grandTotal = (grandTotal ?? 0) + val;
+      }
+    }
   }
 
   return {

@@ -12,6 +12,7 @@ import {
 import { ArrowUpDown, Minus, Plus, Table2 } from "lucide-react";
 import {
   buildPivotMatrix,
+  formatFlatDimCellLabel,
   formatOlapCellValue,
   OLAP_DIMENSIONS,
   OLAP_MEASURES,
@@ -138,9 +139,14 @@ export function PivotTable({
               const allDimsNull = dimKeysInRes.every(
                 (dk) => row[dk] === null || row[dk] === undefined
               );
+              const label = formatFlatDimCellLabel(rawVal, bitmask, allDimsNull);
               return (
-                <span className="italic text-slate-600">
-                  {allDimsNull ? "Grand Total" : "All (Subtotal)"}
+                <span
+                  className={
+                    bitmask > 0 ? "italic text-slate-600" : "text-slate-400"
+                  }
+                >
+                  {label}
                 </span>
               );
             }
@@ -470,7 +476,7 @@ export function PivotTable({
                   >
                     {formatOlapCellValue(
                       matrix.primaryMeasure,
-                      matrix.columnTotals[colValKey] ?? 0
+                      matrix.columnTotals[colValKey] ?? null
                     )}
                   </td>
                 ))}

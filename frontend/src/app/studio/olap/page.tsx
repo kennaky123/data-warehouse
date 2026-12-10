@@ -39,6 +39,7 @@ import {
   applyCustomerTypePreset,
   applyOlapModeChange,
   buildOlapRequestPayload,
+  clearAllOlapFilters,
   drillDownDimension,
   getDimensionsForCube,
   getMeasuresForCube,
@@ -745,13 +746,49 @@ FROM [TechRetailSales];`
                   {activeFilterCount > 0 && (
                     <button
                       type="button"
-                      onClick={() => setState((prev) => ({ ...prev, filters: {} }))}
+                      onClick={() => setState((prev) => clearAllOlapFilters(prev))}
                       className="text-[11px] font-medium text-rose-600 hover:underline"
                     >
                       Clear Filters ({activeFilterCount})
                     </button>
                   )}
                 </div>
+
+                {/* Active Drill-Down / Extra Filters */}
+                {Object.entries(state.filters)
+                  .filter(
+                    ([k, vals]) =>
+                      vals.length > 0 &&
+                      ![
+                        "calendar_year",
+                        "fiscal_year",
+                        "region_name",
+                        "channel_code",
+                        "category_name",
+                        "customer_type",
+                      ].includes(k)
+                  )
+                  .map(([dimKey, vals]) => (
+                    <div
+                      key={dimKey}
+                      className="flex flex-wrap items-center gap-1 rounded-lg border border-blue-200 bg-blue-50/70 px-2.5 py-1.5 text-xs"
+                    >
+                      <span className="font-semibold text-blue-900">
+                        {DIM_MAP.get(dimKey)?.label ?? dimKey}:
+                      </span>
+                      {vals.map((val) => (
+                        <button
+                          key={String(val)}
+                          type="button"
+                          onClick={() => toggleFilterValue(dimKey, val)}
+                          className="inline-flex items-center gap-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-medium text-blue-800 ring-1 ring-blue-200 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <span>{String(val)}</span>
+                          <X className="h-3 w-3" />
+                        </button>
+                      ))}
+                    </div>
+                  ))}
 
                 {/* Generalized B2C / B2B Switch */}
                 {state.cube === "sales" && (

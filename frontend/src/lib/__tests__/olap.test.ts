@@ -6,7 +6,9 @@ import {
   buildOlapChartData,
   buildOlapRequestPayload,
   buildPivotMatrix,
+  clearAllOlapFilters,
   drillDownDimension,
+  formatFlatDimCellLabel,
   formatOlapCellValue,
   rollUpDimension,
   sanitizeOlapStateForCube,
@@ -169,5 +171,88 @@ describe("olap helpers", () => {
     expect(formatOlapCellValue("gross_margin_pct", null)).toBe("—");
     expect(formatOlapCellValue("gross_margin_pct", 0.254)).toBe("25.4%");
     expect(formatOlapCellValue("stock_turnover_ratio", 3.5)).toBe("3.50x");
+  });
+
+  test("applyCustomerTypePreset ALL deduplicates category_name across axes and clearAllOlapFilters strips subtype dims", () => {
+    const b2cWithCategoryInCols: OlapStudioState = {
+      ...BASE_STATE,
+      rows: ["age_group", "profession"],
+      columns: ["category_name"],
+      filters: { customer_type: ["B2C"], region_name: ["Miền Nam"] },
+    };
+
+    const all = applyCustomerTypePreset(b2cWithCategoryInCols, "ALL");
+    expect(all.rows).toEqual(["category_name"]);
+    expect(all.columns).toEqual([]);
+    expect(all.filters.customer_type).toBeUndefined();
+
+    const cleared = clearAllOlapFilters(b2cWithCategoryInCols);
+    expect(cleared.filters).toEqual({});
+    expect(cleared.rows).toEqual(["category_name"]);
+    expect(cleared.columns).toEqual([]);
+
+    const normalCleared = clearAllOlapFilters({
+      ...BASE_STATE,
+      rows: ["region_name"],
+      columns: ["calendar_year"],
+      filters: { region_name: ["Miền Nam"] },
+    });
+    expect(normalCleared.rows).toEqual(["region_name"]);
+    expect(normalCleared.filters).toEqual({});
+  });
+
+  test("buildPivotMatrix preserves null ratios and suppresses totals for non-additive and time-crossed semi-additive measures", () => {
+    const marginRes: OlapQueryResponse = {
+      columns: ["category_name", "calendar_year", "gross_margin_pct"],
+      rows: [
+        { category_name: "Laptop", calendar_year: 2024, gross_margin_pct: null },
+        { category_name: "Laptop", calendar_year: 2025, gross_margin_pct: 0.24 },
+      ],
+      executed_sql: "SELECT ...",
+      equivalent_mdx: "SELECT ...",
+      execution_ms: 5.0,
+      source_layer: "mart",
+    };
+
+    const marginMatrix = buildPivotMatrix(
+      marginRes,
+      ["category_name"],
+      ["calendar_year"],
+      "gross_margin_pct"
+    );
+    expect(marginMatrix.rows[0]["2024"]).toBeNull();
+    expect(marginMatrix.rows[0]["2025"]).toBe(0.24);
+    expect(marginMatrix.rows[0].__row_total).toBeNull();
+    expect(marginMatrix.columnTotals["2024"]).toBeNull();
+    expect(marginMatrix.grandTotal).toBeNull();
+
+    const invRes: OlapQueryResponse = {
+      columns: ["category_name", "calendar_year", "ending_stock_qty"],
+      rows: [
+        { category_name: "Laptop", calendar_year: 2024, ending_stock_qty: 100 },
+        { category_name: "Laptop", calendar_year: 2025, ending_stock_qty: 120 },
+      ],
+      executed_sql: "SELECT ...",
+      equivalent_mdx: "SELECT ...",
+      execution_ms: 5.0,
+      source_layer: "dw",
+    };
+
+    const invMatrix = buildPivotMatrix(
+      invRes,
+      ["category_name"],
+      ["calendar_year"],
+      "ending_stock_qty"
+    );
+    expect(invMatrix.rows[0].__row_total).toBeNull();
+    expect(invMatrix.columnTotals["2024"]).toBe(100);
+    expect(invMatrix.grandTotal).toBeNull();
+  });
+
+  test("formatFlatDimCellLabel distinguishes null detail dimensions from grouping_bitmask subtotals", () => {
+    expect(formatFlatDimCellLabel(null, 0, true)).toBe("—");
+    expect(formatFlatDimCellLabel(null, 0, false)).toBe("—");
+    expect(formatFlatDimCellLabel(null, 1, false)).toBe("All (Subtotal)");
+    expect(formatFlatDimCellLabel(null, 3, true)).toBe("Grand Total");
   });
 });
