@@ -601,16 +601,15 @@ def _cleanup_etl_run(run_id: int | None, watermarks_before: list[tuple[str, Any,
     if run_id is None:
         return
     with _dw_autocommit_conn() as conn:
-        if watermarks_before:
-            conn.execute("DELETE FROM meta.etl_watermarks")
-            for src, ts, prev_run_id in watermarks_before:
-                conn.execute(
-                    """
-                    INSERT INTO meta.etl_watermarks (source_name, last_extracted_at, last_run_id)
-                    VALUES (%s, %s, %s)
-                    """,
-                    (src, ts, prev_run_id),
-                )
+        conn.execute("DELETE FROM meta.etl_watermarks")
+        for src, ts, prev_run_id in watermarks_before:
+            conn.execute(
+                """
+                INSERT INTO meta.etl_watermarks (source_name, last_extracted_at, last_run_id)
+                VALUES (%s, %s, %s)
+                """,
+                (src, ts, prev_run_id),
+            )
         for stg_table in (
             "stg_geo_regions",
             "stg_exchange_rates",
@@ -888,3 +887,53 @@ def test_benchmark_run_persists_to_history_and_validates_inputs(client):
         assert client.get("/api/v1/benchmark/history", params={"limit": 201}).status_code == 422
     finally:
         _cleanup_benchmark_run(benchmark_id)
+
+
+def test_cleanup_etl_run_handles_empty_initial_watermarks():
+    watermarks_before = _snapshot_watermarks()
+    dummy_run_id: int | None = None
+    try:
+        with _dw_autocommit_conn() as conn:
+            conn.execute("DELETE FROM meta.etl_watermarks")
+            row = conn.execute(
+                """
+                INSERT INTO meta.etl_runs (run_mode, trigger_source, status)
+                VALUES ('INCREMENTAL', 'CLI', 'SUCCESS')
+                RETURNING run_id
+                """
+            ).fetchone()
+            assert row is not None
+            dummy_run_id = int(row[0])
+            conn.execute(
+                """
+                INSERT INTO meta.etl_watermarks (source_name, last_extracted_at, last_run_id)
+                VALUES ('oltp_orders', NOW(), %s)
+                """,
+                (dummy_run_id,),
+            )
+
+        _cleanup_etl_run(dummy_run_id, [])
+
+        with _dw_autocommit_conn() as conn:
+            assert (
+                conn.execute(
+                    "SELECT COUNT(*) FROM meta.etl_runs WHERE run_id = %s",
+                    (dummy_run_id,),
+                ).fetchone()[0]
+                == 0
+            )
+            assert conn.execute("SELECT COUNT(*) FROM meta.etl_watermarks").fetchone()[0] == 0
+        dummy_run_id = None
+    finally:
+        with _dw_autocommit_conn() as conn:
+            conn.execute("DELETE FROM meta.etl_watermarks")
+            for src, ts, prev_run_id in watermarks_before:
+                conn.execute(
+                    """
+                    INSERT INTO meta.etl_watermarks (source_name, last_extracted_at, last_run_id)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (src, ts, prev_run_id),
+                )
+            if dummy_run_id is not None:
+                conn.execute("DELETE FROM meta.etl_runs WHERE run_id = %s", (dummy_run_id,))
